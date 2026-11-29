@@ -1,0 +1,14 @@
+package com.strife.system.auth.service.application.domain.service.ports.inputs.service;
+
+import com.strife.system.auth.service.application.domain.service.dto.commands.LoggedUserCommand;
+import com.strife.system.auth.service.application.domain.service.dto.commands.RegisterCommand;
+import com.strife.system.auth.service.application.domain.service.dto.response.AuthResponse;
+
+import jakarta.validation.Valid;
+
+public interface AuthApplicationService {
+
+    AuthResponse register(@Valid RegisterCommand command);
+
+    AuthResponse login(@Valid LoggedUserCommand command);
+}
