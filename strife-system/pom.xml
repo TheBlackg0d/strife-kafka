@@ -39,6 +39,16 @@
                 <artifactId>auth-domain-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>auth-dataaccess</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>auth-application-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

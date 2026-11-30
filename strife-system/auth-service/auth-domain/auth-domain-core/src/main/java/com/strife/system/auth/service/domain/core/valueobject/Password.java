@@ -10,6 +10,12 @@ public class Password {
 
     private String PasswordHash;
 
+    public Password(String passwordHash) {
+        this.PasswordHash = passwordHash;
+        this.password = null;
+        this.confirmPassword = null;
+    }
+
     public Password(String password, String confirmPassword, String passwordHash) {
         this.password = password;
         this.confirmPassword = confirmPassword;

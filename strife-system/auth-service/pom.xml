@@ -15,6 +15,10 @@
     <packaging>pom</packaging>
     <modules>
         <module>auth-domain</module>
+        <module>auth-dataaccess</module>
+        <module>auth-application</module>
+        <module>auth-security</module>
+        <module>auth-container</module>
     </modules>
   
 
