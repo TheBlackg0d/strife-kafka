@@ -39,16 +39,14 @@ public class Password {
         return confirmPassword;
     }
 
+    public Password setHashPassword(String passwordHash) {
+        this.PasswordHash = passwordHash;
+        return new Password(this.password, this.confirmPassword, passwordHash);
+    }
+
     public void validateConfirmPasswordMatch() {
         if (!this.password.equals(this.confirmPassword)) {
             throw new PasswordMatchException("Passwords do not match");
         }
     }
-
-    public void validatePassword(String givenPassword) {
-        if (!this.password.equals(givenPassword)) {
-            throw new PasswordMatchException("Password does not match");
-        }
-    }
-
 }

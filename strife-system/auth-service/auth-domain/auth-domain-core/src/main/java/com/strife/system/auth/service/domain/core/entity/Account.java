@@ -1,5 +1,7 @@
 package com.strife.system.auth.service.domain.core.entity;
 
+import java.util.UUID;
+
 import com.strife.system.auth.service.domain.core.valueobject.AccountId;
 import com.strife.system.auth.service.domain.core.valueobject.Username;
 import com.strife.system.auth.service.domain.core.valueobject.Password;
@@ -9,12 +11,16 @@ public class Account extends AggregateRoot<AccountId> {
 
     private final Username username;
 
-    private final Password password;
+    private Password password;
 
     private Account(Builder builder) {
         this.username = builder.username;
         this.password = builder.password;
         super.setId(builder.id);
+    }
+
+    public void initAccount() {
+        setId(new AccountId(UUID.randomUUID()));
     }
 
     public Username getUsername() {
@@ -65,14 +71,14 @@ public class Account extends AggregateRoot<AccountId> {
                 .build();
     }
 
+    public void setHashPassword(String hashedPassword) {
+        this.password = new Password(this.password.getPassword(), this.password.getConfirmPassword(), hashedPassword);
+    }
+
     public void validateRegister() {
         this.password.validateConfirmPasswordMatch();
         this.username.notEmpty();
         this.username.validateLength();
-    }
-
-    public void validateLogin(String givenPassword) {
-        this.password.validatePassword(givenPassword);
     }
 
 }

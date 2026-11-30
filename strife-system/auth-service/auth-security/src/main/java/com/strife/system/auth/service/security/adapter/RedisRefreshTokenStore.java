@@ -2,12 +2,14 @@ package com.strife.system.auth.service.security.adapter;
 
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import com.strife.system.auth.service.application.domain.service.dto.response.RefreshToken;
 import com.strife.system.auth.service.application.domain.service.ports.outputs.security.RefreshTokenStore;
 import com.strife.system.auth.service.security.entity.RedisRefreshToken;
 import com.strife.system.auth.service.security.repository.RedisRefreshTokenRepository;
 
+@Component
 public class RedisRefreshTokenStore implements RefreshTokenStore {
 
     private final RedisRefreshTokenRepository redisRefreshTokenRepository;
@@ -22,8 +24,14 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
     @Override
     public RefreshToken create(UUID accountId) {
         UUID refreshToken = UUID.randomUUID();
-        redisRefreshTokenRepository
-                .save(new RedisRefreshToken(accountId, refreshToken, refreshTokenExpirationInSeconds));
+
+        RedisRefreshToken redisRefreshToken = RedisRefreshToken.builder()
+                .refreshToken(refreshToken)
+                .accountId(accountId)
+                .ttlInSeconds(refreshTokenExpirationInSeconds)
+                .build();
+
+        redisRefreshTokenRepository.save(redisRefreshToken);
 
         return new RefreshToken(refreshToken, accountId);
     }
@@ -42,8 +50,14 @@ public class RedisRefreshTokenStore implements RefreshTokenStore {
                 .orElseThrow(() -> new RuntimeException("Refresh token not found"));
 
         UUID newToken = UUID.randomUUID();
-        redisRefreshTokenRepository.save(
-                new RedisRefreshToken(redisRefreshToken.getAccountId(), newToken, refreshTokenExpirationInSeconds));
+
+        RedisRefreshToken redisRreshToken = RedisRefreshToken.builder()
+                .refreshToken(newToken)
+                .accountId(redisRefreshToken.getAccountId())
+                .ttlInSeconds(refreshTokenExpirationInSeconds)
+                .build();
+
+        redisRefreshTokenRepository.save(redisRreshToken);
         redisRefreshTokenRepository.deleteById(refreshOldToken);
 
         return new RefreshToken(newToken, redisRefreshToken.getAccountId());

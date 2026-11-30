@@ -16,6 +16,8 @@
     <packaging>pom</packaging>
     <modules>
         <module>common-domain</module>
+        <module>common-dataaccess</module>
+        <module>common-security</module>
     </modules>
 
 </project>
