@@ -19,6 +19,9 @@
         <module>user-domain</module>
         <module>user-application</module>
         <module>user-dataaccess</module>
+        <module>user-container</module>
+        <module>user-messaging</module>
+        <module>user-security</module>
     </modules>
 
 </project>

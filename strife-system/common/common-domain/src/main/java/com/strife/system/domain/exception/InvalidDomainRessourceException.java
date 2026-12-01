@@ -1,4 +1,4 @@
-package com.strife.system.auth.service.domain.core.exception;
+package com.strife.system.domain.exception;
 
 public class InvalidDomainRessourceException extends RuntimeException {
 

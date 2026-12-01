@@ -1,6 +1,6 @@
-package com.strife.system.auth.service.domain.core.valueobject;
+package com.strife.system.domain.valueobject;
 
-import com.strife.system.auth.service.domain.core.exception.InvalidDomainRessourceException;
+import com.strife.system.domain.exception.InvalidDomainRessourceException;
 
 public class Username {
 

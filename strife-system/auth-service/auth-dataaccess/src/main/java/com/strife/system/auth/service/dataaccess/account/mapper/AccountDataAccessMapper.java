@@ -6,7 +6,7 @@ import com.strife.system.auth.service.dataaccess.account.entity.AccountEntity;
 import com.strife.system.auth.service.domain.core.entity.Account;
 import com.strife.system.auth.service.domain.core.valueobject.AccountId;
 import com.strife.system.auth.service.domain.core.valueobject.Password;
-import com.strife.system.auth.service.domain.core.valueobject.Username;
+import com.strife.system.domain.valueobject.Username;
 
 @Component
 public class AccountDataAccessMapper {

@@ -4,8 +4,8 @@ import com.strife.system.auth.service.application.domain.service.dto.commands.Re
 import com.strife.system.auth.service.application.domain.service.dto.response.AuthResponse;
 import com.strife.system.auth.service.application.domain.service.dto.response.UserResponse;
 import com.strife.system.auth.service.domain.core.entity.Account;
-import com.strife.system.auth.service.domain.core.valueobject.Username;
 import com.strife.system.auth.service.domain.core.valueobject.Password;
+import com.strife.system.domain.valueobject.Username;
 
 import java.util.UUID;
 

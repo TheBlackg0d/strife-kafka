@@ -3,9 +3,9 @@ package com.strife.system.auth.service.domain.core.entity;
 import java.util.UUID;
 
 import com.strife.system.auth.service.domain.core.valueobject.AccountId;
-import com.strife.system.auth.service.domain.core.valueobject.Username;
 import com.strife.system.auth.service.domain.core.valueobject.Password;
 import com.strife.system.domain.entity.AggregateRoot;
+import com.strife.system.domain.valueobject.Username;
 
 public class Account extends AggregateRoot<AccountId> {
 
