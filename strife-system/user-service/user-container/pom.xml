@@ -37,6 +37,10 @@
             <groupId>com.strife.system</groupId>
             <artifactId>common-dataaccess</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>kafka-config-data</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

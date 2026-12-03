@@ -14,7 +14,8 @@ import org.springframework.data.redis.repository.configuration.EnableRedisReposi
 @ConfigurationPropertiesScan(basePackages = {
         "com.strife.system.security",
         "com.strife.system.auth.service.security",
-        "com.strife.system.auth.service.application"
+        "com.strife.system.auth.service.application",
+        "com.strife.system.kafka.config.data"
 })
 public class AuthServiceApplication {
 
