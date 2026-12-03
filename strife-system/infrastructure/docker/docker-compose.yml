@@ -1,0 +1,21 @@
+# Stack complète Strife (dev local).
+#
+# Les images ne sont pas construites par compose (pas de Dockerfile) : elles
+# sont produites par spring-boot-maven-plugin (buildpacks, goal
+# build-image-no-fork) pendant la phase `install`.
+#
+# Démarrage :
+#   1. mvn -f ../../pom.xml clean install -DskipTests   # construit les images
+#   2. cp .env.example .env                             # secrets locaux
+#   3. docker compose up -d
+#
+# Après une modif d'un service : relancer `mvn install` sur ce module, puis
+#   docker compose up -d <service>                      # recrée le conteneur
+#
+# Voir README.md dans ce dossier pour le détail.
+include:
+  - ./postgres.yml
+  - ./redis.yml
+  - ./kafka.yml
+  - ./minio.yml
+  - ./services.yml

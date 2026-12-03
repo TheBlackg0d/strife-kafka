@@ -1,0 +1,123 @@
+x-kafka-common: &kafka-common
+  image: apache/kafka:4.1.0
+  restart: unless-stopped
+  networks:
+    - strife-net
+
+x-kafka-env: &kafka-env
+  CLUSTER_ID: 5L6g3nShT-eMCtK--X86sw
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@controller-1:9093,2@controller-2:9093,3@controller-3:9093
+  KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+x-controller-env: &controller-env
+  <<: *kafka-env
+  KAFKA_PROCESS_ROLES: controller
+  KAFKA_LISTENERS: CONTROLLER://:9093
+
+x-broker-env: &broker-env
+  <<: *kafka-env
+  KAFKA_PROCESS_ROLES: broker
+  KAFKA_LISTENERS: PLAINTEXT://:19092,PLAINTEXT_HOST://:9092
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_NUM_PARTITIONS: 3
+
+x-broker-common: &broker-common
+  <<: *kafka-common
+  healthcheck:
+    test:
+      [
+        "CMD-SHELL",
+        "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:19092 --list > /dev/null 2>&1",
+      ]
+    interval: 10s
+    timeout: 10s
+    retries: 12
+    start_period: 30s
+  depends_on:
+    - controller-1
+    - controller-2
+    - controller-3
+
+services:
+  controller-1:
+    <<: *kafka-common
+    container_name: strife-controller-1
+    environment:
+      <<: *controller-env
+      KAFKA_NODE_ID: 1
+    volumes:
+      - controller-1-data:/var/lib/kafka/data
+
+  controller-2:
+    <<: *kafka-common
+    container_name: strife-controller-2
+    environment:
+      <<: *controller-env
+      KAFKA_NODE_ID: 2
+    volumes:
+      - controller-2-data:/var/lib/kafka/data
+
+  controller-3:
+    <<: *kafka-common
+    container_name: strife-controller-3
+    environment:
+      <<: *controller-env
+      KAFKA_NODE_ID: 3
+    volumes:
+      - controller-3-data:/var/lib/kafka/data
+
+  broker-1:
+    <<: *broker-common
+    container_name: strife-broker-1
+    ports:
+      - "29092:9092"
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 4
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-1:19092,PLAINTEXT_HOST://localhost:29092
+    volumes:
+      - broker-1-data:/var/lib/kafka/data
+
+  broker-2:
+    <<: *broker-common
+    container_name: strife-broker-2
+    ports:
+      - "39092:9092"
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 5
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-2:19092,PLAINTEXT_HOST://localhost:39092
+    volumes:
+      - broker-2-data:/var/lib/kafka/data
+
+  broker-3:
+    <<: *broker-common
+    container_name: strife-broker-3
+    ports:
+      - "49092:9092"
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 6
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-3:19092,PLAINTEXT_HOST://localhost:49092
+    volumes:
+      - broker-3-data:/var/lib/kafka/data
+
+volumes:
+  controller-1-data:
+  controller-2-data:
+  controller-3-data:
+  broker-1-data:
+  broker-2-data:
+  broker-3-data:
+
+networks:
+  strife-net:
+    driver: bridge
