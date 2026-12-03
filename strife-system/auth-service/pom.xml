@@ -18,6 +18,7 @@
         <module>auth-dataaccess</module>
         <module>auth-application</module>
         <module>auth-security</module>
+        <module>auth-messaging</module>
         <module>auth-container</module>
     </modules>
   
