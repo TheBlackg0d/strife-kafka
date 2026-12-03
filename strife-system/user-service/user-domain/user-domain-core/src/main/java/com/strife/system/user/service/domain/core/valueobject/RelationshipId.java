@@ -6,7 +6,7 @@ import com.strife.system.domain.valueobject.BaseId;
 
 public class RelationshipId extends BaseId<UUID> {
 
-    protected RelationshipId(UUID value) {
+    public RelationshipId(UUID value) {
         super(value);
     }
 

@@ -1,26 +1,39 @@
 package com.strife.system.user.service.domain.core.entity;
 
+import java.util.Set;
+import java.util.UUID;
+
 import com.strife.system.domain.entity.AggregateRoot;
+import com.strife.system.domain.valueobject.UserId;
 import com.strife.system.user.service.domain.core.valueobject.RelationshipId;
 import com.strife.system.user.service.domain.core.exception.RelationshipDomainException;
-import com.strife.system.user.service.domain.core.valueobject.FriendPair;
 import com.strife.system.user.service.domain.core.valueobject.RelationshipStatus;
 
 public class Relationship extends AggregateRoot<RelationshipId> {
 
-    private final FriendPair friendPair;
+    private UserId requestor;
+
+    private UserId receiver;
+
+    private UserId statusInitiator;
 
     private RelationshipStatus relationshipStatus;
 
-    public void initRelationship() {
-
+    public void initRelationship(UserId requestor, UserId receiver) {
+        this.setId(new RelationshipId(UUID.randomUUID()));
+        this.requestor = requestor;
+        this.receiver = receiver;
+        notSameUser();
         this.relationshipStatus = RelationshipStatus.PENDING;
+        this.statusInitiator = requestor;
     }
 
     private Relationship(Builder builder) {
         super.setId(builder.relationshipId);
-        this.friendPair = builder.friendPair;
+        this.requestor = builder.requestor;
+        this.receiver = builder.receiver;
         this.relationshipStatus = builder.relationshipStatus;
+        this.statusInitiator = builder.statusInitiator;
     }
 
     public static Builder builder() {
@@ -29,19 +42,31 @@ public class Relationship extends AggregateRoot<RelationshipId> {
 
     public static final class Builder {
         private RelationshipStatus relationshipStatus;
-        private FriendPair friendPair;
+        private UserId requestor;
+        private UserId receiver;
         private RelationshipId relationshipId;
+        private UserId statusInitiator;
 
         private Builder() {
         }
 
-        public Builder friendPair(FriendPair friendPair) {
-            this.friendPair = friendPair;
+        public Builder requestor(UserId requestor) {
+            this.requestor = requestor;
+            return this;
+        }
+
+        public Builder receiver(UserId receiver) {
+            this.receiver = receiver;
             return this;
         }
 
         public Builder relationshipStatus(RelationshipStatus relationshipStatus) {
             this.relationshipStatus = relationshipStatus;
+            return this;
+        }
+
+        public Builder statusInitiator(UserId statusInitiator) {
+            this.statusInitiator = statusInitiator;
             return this;
         }
 
@@ -55,55 +80,106 @@ public class Relationship extends AggregateRoot<RelationshipId> {
         }
     }
 
-    public FriendPair getFriendPair() {
-        return friendPair;
+    public UserId getRequestor() {
+        return requestor;
+    }
+
+    public UserId getReceiver() {
+        return receiver;
+    }
+
+    public UserId getStatusInitiator() {
+        return statusInitiator;
     }
 
     public RelationshipStatus getRelationshipStatus() {
         return relationshipStatus;
     }
 
-    public void acceptRelationship() {
+    public void acceptRelationship(UserId userId) {
 
-        if (!this.relationshipStatus.equals(RelationshipStatus.PENDING)) {
+        if (!this.relationshipStatus.equals(RelationshipStatus.PENDING) || !this.receiver.equals(userId)) {
             throw new RelationshipDomainException("User cannot be accepted");
         }
 
         this.relationshipStatus = RelationshipStatus.ACCEPTED;
+        this.statusInitiator = this.receiver;
     }
 
-    public void blockRelationship() {
-        if (this.relationshipStatus.equals(RelationshipStatus.BLOCKED)) {
-            throw new RelationshipDomainException("User is already blocked");
+    public void blockRelationship(UserId userId) {
+        if (this.relationshipStatus.equals(RelationshipStatus.BLOCKED) || !validUserId(userId)) {
+            throw new RelationshipDomainException("User cant be blocked");
         }
         this.relationshipStatus = RelationshipStatus.BLOCKED;
+        this.statusInitiator = userId;
     }
 
-    public void unblockRelationship() {
-        if (!this.relationshipStatus.equals(RelationshipStatus.BLOCKED)) {
+    public void unblockRelationship(UserId userId) {
+        if (!this.relationshipStatus.equals(RelationshipStatus.BLOCKED) || !this.statusInitiator.equals(userId)) {
             throw new RelationshipDomainException("User is not blocked");
         }
-        this.relationshipStatus = RelationshipStatus.ACCEPTED;
+        this.relationshipStatus = RelationshipStatus.REMOVED;
+        this.statusInitiator = userId;
     }
 
-    public void denyRelationship() {
-        if (!this.relationshipStatus.equals(RelationshipStatus.PENDING)) {
+    public void denyRelationship(UserId userId) {
+        if (!this.relationshipStatus.equals(RelationshipStatus.PENDING) || !this.receiver.equals(userId)) {
             throw new RelationshipDomainException("User cannot be denied");
         }
 
         this.relationshipStatus = RelationshipStatus.DENIED;
+        this.statusInitiator = this.receiver;
+
     }
 
-    public void removeRelationship() {
-        if (this.relationshipStatus.equals(RelationshipStatus.REMOVED)) {
-            throw new RelationshipDomainException("Relationship is already removed");
-        }
-
-        if (this.relationshipStatus.equals(RelationshipStatus.BLOCKED)) {
+    public void removeRelationship(UserId userId) {
+        if (!this.relationshipStatus.equals(RelationshipStatus.ACCEPTED)
+                || !validUserId(userId)) {
             throw new RelationshipDomainException("Cannot remove this user");
         }
 
         this.relationshipStatus = RelationshipStatus.REMOVED;
+        this.statusInitiator = userId;
+
+    }
+
+    public Boolean isFriend(UserId userId) {
+        return this.relationshipStatus.equals(RelationshipStatus.ACCEPTED) && validUserId(userId);
+    }
+
+    public UserId getOtherUserId(UserId userId) {
+        if (!validUserId(userId)) {
+            throw new RelationshipDomainException("Invalid user");
+        }
+        return userId.equals(requestor) ? receiver : requestor;
+    }
+
+    public boolean isPendingRequestApproval(UserId userId) {
+        return this.relationshipStatus.equals(RelationshipStatus.PENDING)
+                && validUserId(userId)
+                && this.receiver.equals(userId);
+    }
+
+    public boolean isPendingRequestSent(UserId userId) {
+        return this.relationshipStatus.equals(RelationshipStatus.PENDING)
+                && validUserId(userId)
+                && this.requestor.equals(userId);
+    }
+
+    public Boolean isBlocked(UserId userId) {
+        return this.relationshipStatus.equals(RelationshipStatus.BLOCKED)
+                && validUserId(userId)
+                && this.statusInitiator.equals(userId);
+    }
+
+    private boolean validUserId(UserId userId) {
+        return Set.of(receiver, requestor).contains(userId);
+    }
+
+    private void notSameUser() {
+        if (requestor.equals(receiver)) {
+            throw new RelationshipDomainException("Requestor and receiver cannot be the same");
+        }
     }
 
 }

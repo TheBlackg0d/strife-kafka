@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="001-create-profile-table" author="TheBlackg0d">
+        <createTable tableName="profile">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="pk_profile" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_profile_username"/>
+            </column>
+            <column name="status_preference" type="VARCHAR(50)"/>
+            <column name="bio" type="VARCHAR(255)"/>
+            <column name="avatar_url" type="VARCHAR(255)"/>
+            <column name="dm_privacy" type="VARCHAR(50)"/>
+            <column name="version" type="BIGINT"/>
+        </createTable>
+
+        <rollback>
+            <dropTable tableName="profile"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

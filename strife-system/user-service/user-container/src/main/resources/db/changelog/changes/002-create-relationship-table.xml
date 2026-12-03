@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="002-create-relationship-table" author="TheBlackg0d">
+        <createTable tableName="relationship">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="pk_relationship" nullable="false"/>
+            </column>
+            <column name="requester_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_relationship_requester"
+                             referencedTableName="profile" referencedColumnNames="id"/>
+            </column>
+            <column name="receiver_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_relationship_receiver"
+                             referencedTableName="profile" referencedColumnNames="id"/>
+            </column>
+            <column name="status_initiator_id" type="UUID">
+                <constraints foreignKeyName="fk_relationship_status_initiator"
+                             referencedTableName="profile" referencedColumnNames="id"/>
+            </column>
+            <column name="relationship_status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT"/>
+        </createTable>
+
+        <createIndex tableName="relationship" indexName="idx_relationship_requester">
+            <column name="requester_id"/>
+        </createIndex>
+        <createIndex tableName="relationship" indexName="idx_relationship_receiver">
+            <column name="receiver_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="relationship"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
