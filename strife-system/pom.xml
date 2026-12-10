@@ -30,6 +30,7 @@
         <module>common</module>
         <module>auth-service</module>
         <module>user-service</module>
+        <module>messaging-service</module>
         <module>infrastructure</module>
     </modules>
 
@@ -135,6 +136,41 @@
             <dependency>
                 <groupId>com.strife.system</groupId>
                 <artifactId>user-dataaccess</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-domain-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-application-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-dataaccess</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.strife.system</groupId>
+                <artifactId>messaging-container</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+          <groupId>com.strife.system</groupId>
+          <artifactId>messaging-service</artifactId>
+          <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <groupId>com.strife.system</groupId>
+    <artifactId>messaging-container</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>messaging-domain-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>messaging-application-service</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>messaging-dataaccess</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>messaging-application</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>messaging-messaging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>messaging-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>common-dataaccess</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>kafka-config-data</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <image>
+                        <name>${image.repo.name}/messaging-service:latest</name>
+                    </image>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>build-image</id>
+                        <phase>install</phase>
+                        <goals>
+                            <goal>build-image-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
