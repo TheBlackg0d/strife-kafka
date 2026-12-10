@@ -6,4 +6,8 @@ public class InvalidDomainRessourceException extends RuntimeException {
         super(message);
     }
 
+    public InvalidDomainRessourceException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
 }

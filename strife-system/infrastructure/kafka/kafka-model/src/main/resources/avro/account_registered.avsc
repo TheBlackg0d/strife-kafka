@@ -1,0 +1,11 @@
+{
+  "namespace": "com.strife.system.kafka.model.avro",
+  "type": "record",
+  "name": "AccountRegisteredAvroModel",
+  "fields": [
+    { "name": "eventId",   "type": "string" },
+    { "name": "accountId", "type": "string" },
+    { "name": "username",  "type": "string" },
+    { "name": "createdAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

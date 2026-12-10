@@ -3,7 +3,9 @@ package com.strife.system.auth.service.application.domain.service.mapper;
 import com.strife.system.auth.service.application.domain.service.dto.commands.RegisterCommand;
 import com.strife.system.auth.service.application.domain.service.dto.response.AuthResponse;
 import com.strife.system.auth.service.application.domain.service.dto.response.UserResponse;
+import com.strife.system.auth.service.application.domain.service.outbox.model.AccountCreatedEventPayload;
 import com.strife.system.auth.service.domain.core.entity.Account;
+import com.strife.system.auth.service.domain.core.event.AccountCreatedEvent;
 import com.strife.system.auth.service.domain.core.valueobject.Password;
 import com.strife.system.domain.valueobject.Username;
 
@@ -27,6 +29,15 @@ public class AccountDataMapper {
 
     public UserResponse accountToUserResponse(Account account) {
         return new UserResponse(account.getId().getValue(), account.getUsername().getName());
+    }
+
+    public AccountCreatedEventPayload accountCreatedEventToAccountCreatedEventPayload(
+            AccountCreatedEvent accountCreatedEvent) {
+        return AccountCreatedEventPayload.builder()
+                .accountId(accountCreatedEvent.getAccount().getId().getValue())
+                .username(accountCreatedEvent.getAccount().getUsername().getName())
+                .createdAt(accountCreatedEvent.getCreatedAt())
+                .build();
     }
 
 }

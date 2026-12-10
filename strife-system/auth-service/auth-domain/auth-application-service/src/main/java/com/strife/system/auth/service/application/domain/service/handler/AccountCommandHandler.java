@@ -3,13 +3,12 @@ package com.strife.system.auth.service.application.domain.service.handler;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
-
-import com.strife.system.auth.service.domain.core.exception.DomainRessourceNotFoundException;
-import com.strife.system.auth.service.domain.core.valueobject.Password;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
 
 import com.strife.system.auth.service.domain.core.entity.Account;
+import com.strife.system.auth.service.application.domain.service.AccountHelper;
 import com.strife.system.auth.service.application.domain.service.dto.commands.LoggedUserCommand;
 
 import com.strife.system.auth.service.application.domain.service.dto.commands.RegisterCommand;
@@ -17,9 +16,7 @@ import com.strife.system.auth.service.application.domain.service.dto.response.Au
 import com.strife.system.auth.service.application.domain.service.dto.response.AuthTokens;
 import com.strife.system.auth.service.application.domain.service.dto.response.RefreshToken;
 import com.strife.system.auth.service.application.domain.service.mapper.AccountDataMapper;
-import com.strife.system.auth.service.application.domain.service.ports.outputs.repository.AccountRepository;
 import com.strife.system.auth.service.application.domain.service.ports.outputs.security.AccessTokenIssuer;
-import com.strife.system.auth.service.application.domain.service.ports.outputs.security.PasswordHasher;
 import com.strife.system.auth.service.application.domain.service.ports.outputs.security.RefreshTokenStore;
 
 @Component
@@ -28,36 +25,25 @@ public class AccountCommandHandler {
 
     private final AccountDataMapper accountDataMapper;
 
-    private final AccountRepository accountRepository;
+    private final AccountHelper accountHelper;
 
     private final RefreshTokenStore refreshTokenStore;
 
     private final AccessTokenIssuer accessTokenIssuer;
 
-    private final PasswordHasher passwordHasher;
-
-    public AccountCommandHandler(AccountDataMapper accountDataMapper, AccountRepository accountRepository,
-            RefreshTokenStore refreshTokenStore, AccessTokenIssuer accessTokenIssuer, PasswordHasher passwordHasher) {
+    public AccountCommandHandler(AccountDataMapper accountDataMapper,
+            RefreshTokenStore refreshTokenStore, AccessTokenIssuer accessTokenIssuer,
+            AccountHelper accountHelper) {
         this.accountDataMapper = accountDataMapper;
-        this.accountRepository = accountRepository;
         this.refreshTokenStore = refreshTokenStore;
         this.accessTokenIssuer = accessTokenIssuer;
-        this.passwordHasher = passwordHasher;
+        this.accountHelper = accountHelper;
     }
 
+    @Transactional
     public AuthResponse register(RegisterCommand registerCommand) {
         log.info("Registering account with username: {}", registerCommand.username());
-        Account account = accountDataMapper.registerCommandToAccount(registerCommand);
-
-        account.validateRegister();
-
-        account.initAccount();
-
-        String hashedPassword = passwordHasher.hashPassword(registerCommand.password());
-
-        account.setHashPassword(hashedPassword);
-
-        account = accountRepository.save(account);
+        Account account = accountHelper.persistAccount(registerCommand);
 
         RefreshToken refreshToken = refreshTokenStore.create(account.getId().getValue());
 
@@ -68,17 +54,10 @@ public class AccountCommandHandler {
         return accountDataMapper.accountToAuthResponse(account, refreshToken.refreshToken(), jwtToken);
     }
 
+    @Transactional
     public AuthResponse login(LoggedUserCommand loggedUserCommand) {
         log.info("Logging in account with username: {}", loggedUserCommand.username());
-        Account account = accountRepository.findByUsername(loggedUserCommand.username())
-                .orElseThrow(() -> new DomainRessourceNotFoundException("Invalid credentials"));
-
-        boolean passwordMatches = passwordHasher.matches(loggedUserCommand.password(),
-                account.getPassword().getPasswordHash());
-
-        if (!passwordMatches) {
-            throw new DomainRessourceNotFoundException("Invalid credentials");
-        }
+        Account account = accountHelper.loginAccount(loggedUserCommand);
 
         RefreshToken refreshToken = refreshTokenStore.create(account.getId().getValue());
 
@@ -88,13 +67,13 @@ public class AccountCommandHandler {
         return accountDataMapper.accountToAuthResponse(account, refreshToken.refreshToken(), jwtToken);
     }
 
+    @Transactional
     public AuthTokens refresh(UUID refreshToken) {
         log.info("Refreshing tokens for refresh token: {}", refreshToken);
 
         RefreshToken existingRefreshToken = refreshTokenStore.findValid(refreshToken);
 
-        Account account = accountRepository.findById(existingRefreshToken.accountId())
-                .orElseThrow(() -> new DomainRessourceNotFoundException("Account not found"));
+        Account account = accountHelper.findAccountById(existingRefreshToken.accountId());
 
         RefreshToken newRefreshToken = refreshTokenStore.rotate(existingRefreshToken.refreshToken());
 
@@ -105,6 +84,7 @@ public class AccountCommandHandler {
         return new AuthTokens(newRefreshToken.refreshToken(), jwtToken);
     }
 
+    @Transactional
     public void logout(UUID refreshToken) {
         log.info("Logging out account");
         refreshTokenStore.revoke(refreshToken);

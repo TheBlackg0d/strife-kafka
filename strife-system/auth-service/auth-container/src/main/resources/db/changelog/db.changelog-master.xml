@@ -6,5 +6,6 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <include file="db/changelog/changes/001-create-account-table.xml"/>
-
+    <include file="db/changelog/changes/002-create-account-outbox-table.xml"/>
+    <include file="db/changelog/changes/003-add-account-outbox-retry-count.xml"/>
 </databaseChangeLog>

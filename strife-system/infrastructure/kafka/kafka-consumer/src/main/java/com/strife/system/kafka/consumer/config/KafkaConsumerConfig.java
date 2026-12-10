@@ -29,6 +29,9 @@ import java.util.Map;
 @Configuration
 public class KafkaConsumerConfig<K extends Serializable, V> {
 
+    private static final String SCHEMA_REGISTRY_URL_KEY = "schema.registry.url";
+    private static final String SPECIFIC_AVRO_READER_KEY = "specific.avro.reader";
+
     private final KafkaConfigData kafkaConfigData;
     private final KafkaConsumerConfigData kafkaConsumerConfigData;
 
@@ -52,6 +55,11 @@ public class KafkaConsumerConfig<K extends Serializable, V> {
         props.put(ConsumerConfig.MAX_PARTITION_FETCH_BYTES_CONFIG,
                 kafkaConsumerConfigData.maxPartitionFetchBytesDefault()
                         * kafkaConsumerConfigData.maxPartitionFetchBytesBoostFactor());
+        if (kafkaConfigData.schemaRegistryUrl() != null) {
+            props.put(SCHEMA_REGISTRY_URL_KEY, kafkaConfigData.schemaRegistryUrl());
+            // deserialize into the generated SpecificRecord classes instead of GenericRecord
+            props.put(SPECIFIC_AVRO_READER_KEY, true);
+        }
         return props;
     }
 

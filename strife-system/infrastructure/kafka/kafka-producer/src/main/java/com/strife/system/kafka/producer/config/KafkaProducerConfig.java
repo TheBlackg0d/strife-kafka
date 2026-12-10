@@ -23,6 +23,8 @@ import java.util.Map;
 @Configuration
 public class KafkaProducerConfig<K extends Serializable, V> {
 
+    private static final String SCHEMA_REGISTRY_URL_KEY = "schema.registry.url";
+
     private final KafkaConfigData kafkaConfigData;
     private final KafkaProducerConfigData kafkaProducerConfigData;
 
@@ -45,6 +47,9 @@ public class KafkaProducerConfig<K extends Serializable, V> {
         props.put(ProducerConfig.ACKS_CONFIG, kafkaProducerConfigData.acks());
         props.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, kafkaProducerConfigData.requestTimeoutMs());
         props.put(ProducerConfig.RETRIES_CONFIG, kafkaProducerConfigData.retryCount());
+        if (kafkaConfigData.schemaRegistryUrl() != null) {
+            props.put(SCHEMA_REGISTRY_URL_KEY, kafkaConfigData.schemaRegistryUrl());
+        }
         return props;
     }
 

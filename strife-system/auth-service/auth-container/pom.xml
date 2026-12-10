@@ -44,6 +44,10 @@
         </dependency>
         <dependency>
             <groupId>com.strife.system</groupId>
+            <artifactId>auth-messaging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
             <artifactId>kafka-config-data</artifactId>
         </dependency>
          <dependency>

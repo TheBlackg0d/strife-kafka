@@ -9,6 +9,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-dummy-client-id}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-dummy-client-secret}
     healthcheck:
@@ -25,6 +26,8 @@ services:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      schema-registry:
         condition: service_healthy
       broker-1:
         condition: service_healthy
