@@ -26,5 +26,9 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
     </dependencies>
 </project>

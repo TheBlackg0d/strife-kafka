@@ -6,4 +6,5 @@ public class UserId extends BaseId<UUID> {
     public UserId(UUID value) {
         super(value);
     }
+
 }
