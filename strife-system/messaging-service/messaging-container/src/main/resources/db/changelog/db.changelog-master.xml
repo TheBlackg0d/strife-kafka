@@ -5,4 +5,7 @@
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
+    <include file="db/changelog/changes/001-create-member-settings-table.xml"/>
+    <include file="db/changelog/changes/002-add-unique-dm-key-to-channel.xml"/>
+
 </databaseChangeLog>

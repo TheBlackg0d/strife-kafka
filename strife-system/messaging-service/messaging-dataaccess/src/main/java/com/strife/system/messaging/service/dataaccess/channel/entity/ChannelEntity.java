@@ -10,6 +10,7 @@ import jakarta.persistence.EnumType;
 import com.strife.system.common.user.dataaccess.entity.UserEntity;
 import com.strife.system.messaging.service.domain.core.valueobject.ChannelType;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "channel")
+@Table(name = "channel", uniqueConstraints = @UniqueConstraint(name = "uq_channel_dm_key", columnNames = "dm_key"))
 @Getter
 @Setter
 @NoArgsConstructor

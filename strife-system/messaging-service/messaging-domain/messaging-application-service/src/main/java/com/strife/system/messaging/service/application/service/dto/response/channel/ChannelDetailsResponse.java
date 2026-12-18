@@ -2,9 +2,17 @@ package com.strife.system.messaging.service.application.service.dto.response.cha
 
 import java.util.List;
 import com.strife.system.messaging.service.application.service.dto.response.message.MessageResponse;
+import com.strife.system.messaging.service.application.service.dto.response.user.UserResponse;
 
-public record ChannelDetailsResponse(ChannelResponse channel, List<MessageResponse> messages) {
+import lombok.Builder;
+
+@Builder
+public record ChannelDetailsResponse(
+                ChannelResponse channel,
+                List<MessageResponse> messages,
+                UserResponse currentUser,
+                List<UserResponse> participants,
+                boolean isGroupChannel,
+                List<UserResponse> friends) {
 
 }
-// UserDTO currentUser,
-// List<UserDTO> participants, boolean isGroupChannel, List<UserDTO> friends

@@ -8,10 +8,13 @@ public class ChannelMember {
 
     private UserId userId;
 
+    private String username;
+
     private DmPrivacy dmPrivacy;
 
-    public ChannelMember(UserId userId, DmPrivacy dmPrivacy) {
+    public ChannelMember(UserId userId, String username, DmPrivacy dmPrivacy) {
         this.userId = userId;
+        this.username = username;
         this.dmPrivacy = dmPrivacy;
     }
 
@@ -19,8 +22,15 @@ public class ChannelMember {
         return userId;
     }
 
-    public boolean acceptsDmFrom(UserId other, boolean areFriends) {
-        return dmPrivacy == DmPrivacy.EVERYONE || (dmPrivacy == DmPrivacy.FRIENDS && areFriends);
+    public String getUsername() {
+        return username;
+    }
+
+    public boolean acceptsDmFrom(UserId other, Relationship relationship) {
+        if (relationship.isBlocked()) {
+            return false;
+        }
+        return dmPrivacy == DmPrivacy.EVERYONE || (dmPrivacy == DmPrivacy.FRIENDS && relationship.isFriend());
     }
 
     @Override

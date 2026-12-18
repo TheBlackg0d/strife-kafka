@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        One DM channel per pair of users. dm_key is NULL for group DMs and guild channels;
+        PostgreSQL allows multiple NULLs under a unique constraint, so they are unaffected.
+    -->
+    <changeSet id="002-add-unique-dm-key-to-channel" author="TheBlackg0d">
+        <preConditions onFail="HALT"
+                       onFailMessage="Table 'channel' must exist before adding uq_channel_dm_key: include its create-table changeset before this one">
+            <tableExists tableName="channel"/>
+            <columnExists tableName="channel" columnName="dm_key"/>
+        </preConditions>
+
+        <addUniqueConstraint tableName="channel"
+                             columnNames="dm_key"
+                             constraintName="uq_channel_dm_key"/>
+
+        <rollback>
+            <dropUniqueConstraint tableName="channel" constraintName="uq_channel_dm_key"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

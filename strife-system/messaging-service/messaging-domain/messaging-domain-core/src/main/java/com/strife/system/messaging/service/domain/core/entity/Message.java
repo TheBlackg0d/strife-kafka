@@ -10,7 +10,6 @@ import com.strife.system.messaging.service.domain.core.valueobject.MessageMedia;
 import com.strife.system.messaging.service.domain.core.valueobject.MessagingId;
 import com.strife.system.messaging.service.domain.core.valueobject.Reaction;
 
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,8 +20,6 @@ public class Message extends AggregateRoot<MessagingId> {
     private ChannelId channelId;
 
     private MessageContent content;
-
-    private List<MessageMedia> media;
 
     private Set<Reaction> reactions;
 
@@ -58,6 +55,8 @@ public class Message extends AggregateRoot<MessagingId> {
             throw new MessageDomainException("Only the sender can update the message content");
         }
 
+        newContent.isValidContent();
+
         this.content = newContent;
         this.updatedAt = Instant.now();
     }
@@ -73,7 +72,11 @@ public class Message extends AggregateRoot<MessagingId> {
             throw new MessageDomainException("Only the sender can remove media from the message");
         }
 
-        this.media.remove(mediaToRemove);
+        MessageContent newContent = this.content.withoutMedia(mediaToRemove);
+        newContent.isValidContent();
+
+        this.content = newContent;
+        this.updatedAt = Instant.now();
     }
 
     public void removeReaction(UserId by, Reaction reaction) {
@@ -105,7 +108,6 @@ public class Message extends AggregateRoot<MessagingId> {
         this.senderId = builder.senderId;
         this.channelId = builder.channelId;
         this.content = builder.content;
-        this.media = builder.media;
         this.reactions = builder.reactions;
         this.createdAt = builder.createdAt;
         this.updatedAt = builder.updatedAt;
@@ -120,7 +122,6 @@ public class Message extends AggregateRoot<MessagingId> {
         private UserId senderId;
         private ChannelId channelId;
         private MessageContent content;
-        private List<MessageMedia> media;
         private Set<Reaction> reactions;
         private Instant updatedAt;
         private Instant createdAt;
@@ -145,11 +146,6 @@ public class Message extends AggregateRoot<MessagingId> {
 
         public Builder content(MessageContent content) {
             this.content = content;
-            return this;
-        }
-
-        public Builder media(List<MessageMedia> media) {
-            this.media = media;
             return this;
         }
 
@@ -185,11 +181,15 @@ public class Message extends AggregateRoot<MessagingId> {
         return content;
     }
 
-    public List<MessageMedia> getMedia() {
-        return media;
-    }
-
     public Set<Reaction> getReactions() {
         return reactions;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }
