@@ -1,6 +1,10 @@
 package com.strife.system.user.service.domain.core.valueobject;
 
+import com.strife.system.user.service.domain.core.exception.ProfileDomainException;
+
 public class ProfileInfo {
+
+    private static final int MAX_BIO_LENGTH = 160;
 
     private String avatarUrl;
 
@@ -17,5 +21,11 @@ public class ProfileInfo {
 
     public String getBio() {
         return bio;
+    }
+
+    public void validate() {
+        if (bio != null && bio.length() > MAX_BIO_LENGTH) {
+            throw new ProfileDomainException("Bio must be at most " + MAX_BIO_LENGTH + " characters");
+        }
     }
 }

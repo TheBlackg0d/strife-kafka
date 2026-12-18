@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
@@ -42,8 +41,15 @@ public class ProfileRepositoryImpl implements ProfileRepository {
 
     @Override
     public Profile save(Profile profile) {
-        ProfileEntity profileEntity = profileJpaRepository.save(profileDataMapper.profileToProfileEntity(profile));
-        return profileDataMapper.profileEntityToProfile(profileEntity);
+        // Update the managed entity when it exists (keeps its @Version); otherwise insert a new one.
+        // Inside the handler's transaction the earlier findById already loaded it, so no extra query.
+        ProfileEntity profileEntity = profileJpaRepository.findById(profile.getId().getValue())
+                .map(existing -> {
+                    profileDataMapper.copyEditableFields(profile, existing);
+                    return existing;
+                })
+                .orElseGet(() -> profileDataMapper.profileToProfileEntity(profile));
+        return profileDataMapper.profileEntityToProfile(profileJpaRepository.save(profileEntity));
     }
 
     @Override

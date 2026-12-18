@@ -4,6 +4,7 @@ import com.strife.system.domain.entity.AggregateRoot;
 import com.strife.system.domain.valueobject.UserId;
 import com.strife.system.domain.valueobject.Username;
 import com.strife.system.user.service.domain.core.valueobject.StatusPreference;
+import com.strife.system.user.service.domain.core.exception.ProfileDomainException;
 import com.strife.system.user.service.domain.core.valueobject.DmPrivacy;
 import com.strife.system.user.service.domain.core.valueobject.ProfileInfo;
 
@@ -23,6 +24,27 @@ public class Profile extends AggregateRoot<UserId> {
         this.statusPreference = builder.statusPreference;
         this.profileInfo = builder.profileInfo;
         this.dmPrivacy = builder.dmPrivacy;
+    }
+
+    public void initializeProfile() {
+        this.statusPreference = StatusPreference.ONLINE;
+        this.dmPrivacy = DmPrivacy.FRIENDS;
+
+        this.profileInfo = new ProfileInfo(null, null);
+    }
+
+    public void validateInitialProfile() {
+        if (getId() == null)
+            throw new ProfileDomainException("Profile id is required");
+        username.notEmpty();
+    }
+
+    public void validateUpdate() {
+        profileInfo.validate();
+        if (statusPreference == null)
+            throw new ProfileDomainException("Status preference is required");
+        if (dmPrivacy == null)
+            throw new ProfileDomainException("DM privacy is required");
     }
 
     public void changeStatusPreference(StatusPreference statusPreference) {

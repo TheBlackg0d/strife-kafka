@@ -40,6 +40,7 @@ kafka-config:
   bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:29092,localhost:39092,localhost:49092}
   num-of-partitions: 3
   replication-factor: 3
+  schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
 
 kafka-producer-config:
   key-serializer-class: org.apache.kafka.common.serialization.StringSerializer
@@ -54,7 +55,7 @@ kafka-producer-config:
 
 kafka-consumer-config:
   key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-  value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+  value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
   auto-offset-reset: earliest
   batch-listener: true
   auto-startup: true
@@ -66,3 +67,11 @@ kafka-consumer-config:
   max-partition-fetch-bytes-default: 1048576
   max-partition-fetch-bytes-boost-factor: 1
   poll-timeout-ms: 150
+  # a failed record is retried this many times, then published to <topic>.DLT
+  retry-interval-ms: 1000
+  retry-max-attempts: 3
+  dead-letter-topic-suffix: ".DLT"
+
+user-service:
+  account-registered-topic-name: "auth.account.registered"
+  account-registered-consumer-group-id: user-service-account-registered

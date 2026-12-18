@@ -35,6 +35,10 @@
         </dependency>
         <dependency>
             <groupId>com.strife.system</groupId>
+            <artifactId>user-messaging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.strife.system</groupId>
             <artifactId>common-dataaccess</artifactId>
         </dependency>
         <dependency>
