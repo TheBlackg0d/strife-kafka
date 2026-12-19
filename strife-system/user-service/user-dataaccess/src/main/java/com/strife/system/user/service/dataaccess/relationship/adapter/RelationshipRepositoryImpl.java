@@ -1,5 +1,6 @@
 package com.strife.system.user.service.dataaccess.relationship.adapter;
 
+import com.strife.system.user.service.dataaccess.profile.repository.ProfileJpaRepository;
 import com.strife.system.user.service.dataaccess.relationship.entity.RelationshipEntity;
 import com.strife.system.user.service.dataaccess.relationship.mapper.RelationshipDataMapper;
 import com.strife.system.user.service.dataaccess.relationship.repository.RelationshipJpaRepository;
@@ -21,10 +22,14 @@ public class RelationshipRepositoryImpl implements RelationshipRepository {
 
     private final RelationshipDataMapper relationshipDataMapper;
 
+    private final ProfileJpaRepository profileJpaRepository;
+
     public RelationshipRepositoryImpl(RelationshipJpaRepository relationshipJpaRepository,
-            RelationshipDataMapper relationshipDataMapper) {
+            RelationshipDataMapper relationshipDataMapper,
+            ProfileJpaRepository profileJpaRepository) {
         this.relationshipJpaRepository = relationshipJpaRepository;
         this.relationshipDataMapper = relationshipDataMapper;
+        this.profileJpaRepository = profileJpaRepository;
     }
 
     @Override
@@ -35,9 +40,13 @@ public class RelationshipRepositoryImpl implements RelationshipRepository {
 
     @Override
     public Relationship save(Relationship relationship) {
+        UUID id = relationship.getId().getValue();
+        RelationshipEntity entity = relationshipJpaRepository.findById(id)
+                .orElseGet(() -> RelationshipEntity.builder().id(id).build());
 
-        RelationshipEntity savedEntity = relationshipJpaRepository.save(
-                relationshipDataMapper.relationshipToRelationshipEntity(relationship));
+        relationshipDataMapper.copyToRelationshipEntity(relationship, entity, profileJpaRepository::getReferenceById);
+
+        RelationshipEntity savedEntity = relationshipJpaRepository.save(entity);
         return relationshipDataMapper.relationshipEntityToRelationship(savedEntity);
     }
 
@@ -50,8 +59,8 @@ public class RelationshipRepositoryImpl implements RelationshipRepository {
     }
 
     @Override
-    public Optional<Relationship> findByReceiverIdAndSenderId(UUID receiverId, UUID senderId) {
-        return relationshipJpaRepository.findByReceiverIdAndRequesterId(receiverId, senderId)
+    public Optional<Relationship> findBetweenUsers(UUID userId, UUID otherUserId) {
+        return relationshipJpaRepository.findBetweenUsers(userId, otherUserId)
                 .map(relationshipDataMapper::relationshipEntityToRelationship);
     }
 

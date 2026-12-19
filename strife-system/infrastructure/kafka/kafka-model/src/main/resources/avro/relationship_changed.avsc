@@ -1,0 +1,21 @@
+{
+  "namespace": "com.strife.system.kafka.model.avro",
+  "type": "record",
+  "name": "RelationshipChangedAvroModel",
+  "fields": [
+    { "name": "eventId",           "type": "string" },
+    { "name": "relationshipId",    "type": "string" },
+    { "name": "requesterId",       "type": "string" },
+    { "name": "receiverId",        "type": "string" },
+    { "name": "statusInitiatorId", "type": "string" },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "RelationshipStatusAvro",
+        "symbols": ["PENDING", "ACCEPTED", "BLOCKED", "DENIED", "REMOVED"]
+      }
+    },
+    { "name": "occurredAt",        "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

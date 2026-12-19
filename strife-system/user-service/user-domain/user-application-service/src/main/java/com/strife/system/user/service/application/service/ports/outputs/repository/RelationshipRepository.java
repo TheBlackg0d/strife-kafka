@@ -15,5 +15,5 @@ public interface RelationshipRepository {
 
     List<Relationship> findAllByUserId(UUID userId);
 
-    Optional<Relationship> findByReceiverIdAndSenderId(UUID receiverId, UUID senderId);
+    Optional<Relationship> findBetweenUsers(UUID userId, UUID otherUserId);
 }

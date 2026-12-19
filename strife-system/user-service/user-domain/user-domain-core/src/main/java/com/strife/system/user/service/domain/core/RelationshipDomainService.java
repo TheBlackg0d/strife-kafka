@@ -1,27 +1,22 @@
 package com.strife.system.user.service.domain.core;
 
-import java.util.List;
-
 import com.strife.system.domain.valueobject.UserId;
 import com.strife.system.user.service.domain.core.entity.Relationship;
-import com.strife.system.user.service.domain.core.event.relationship.RelationshipCreatedEvent;
-import com.strife.system.user.service.domain.core.event.relationship.RelationshipDeclinedEvent;
-import com.strife.system.user.service.domain.core.event.relationship.RelationshipAcceptedEvent;
-import com.strife.system.user.service.domain.core.event.relationship.RelationshipRemovedEvent;
-import com.strife.system.user.service.domain.core.event.relationship.RelationshipBlockedEvent;
-import com.strife.system.user.service.domain.core.event.relationship.RelationshipUnblockedEvent;
+import com.strife.system.user.service.domain.core.event.relationship.RelationshipChangedEvent;
 
 public interface RelationshipDomainService {
 
-    RelationshipCreatedEvent sendFriendRequest(Relationship relationship, UserId requestor, UserId receiver);
+    RelationshipChangedEvent sendFriendRequest(UserId requestor, UserId receiver);
 
-    RelationshipAcceptedEvent acceptFriendRequest(Relationship relationship, UserId currentUserId);
+    RelationshipChangedEvent resendFriendRequest(Relationship relationship, UserId requestor, UserId receiver);
 
-    RelationshipRemovedEvent removeFriend(Relationship relationship, UserId currentUserId);
+    RelationshipChangedEvent acceptFriendRequest(Relationship relationship, UserId currentUserId);
 
-    RelationshipBlockedEvent blockUser(Relationship relationship, UserId currentUserId);
+    RelationshipChangedEvent removeFriend(Relationship relationship, UserId currentUserId);
 
-    RelationshipUnblockedEvent unblockUser(Relationship relationship, UserId currentUserId);
+    RelationshipChangedEvent blockUser(Relationship relationship, UserId currentUserId);
 
-    RelationshipDeclinedEvent denyFriendRequest(Relationship relationship, UserId currentUserId);
+    RelationshipChangedEvent unblockUser(Relationship relationship, UserId currentUserId);
+
+    RelationshipChangedEvent denyFriendRequest(Relationship relationship, UserId currentUserId);
 }

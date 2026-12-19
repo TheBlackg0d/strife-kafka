@@ -6,6 +6,9 @@ import com.strife.system.user.service.dataaccess.relationship.entity.Relationshi
 import com.strife.system.user.service.domain.core.entity.Relationship;
 import com.strife.system.user.service.domain.core.valueobject.RelationshipId;
 
+import java.util.UUID;
+import java.util.function.Function;
+
 import org.springframework.stereotype.Component;
 
 @Component
@@ -21,17 +24,12 @@ public class RelationshipDataMapper {
                 .build();
     }
 
-    public RelationshipEntity relationshipToRelationshipEntity(Relationship relationship) {
-        if (relationship == null) {
-            return null;
-        }
-        return RelationshipEntity.builder()
-                .id(relationship.getId().getValue())
-                .relationshipStatus(relationship.getRelationshipStatus())
-                .requester(userIdToProfileEntity(relationship.getRequestor()))
-                .receiver(userIdToProfileEntity(relationship.getReceiver()))
-                .statusInitiator(userIdToProfileEntity(relationship.getStatusInitiator()))
-                .build();
+    public void copyToRelationshipEntity(Relationship relationship, RelationshipEntity entity,
+            Function<UUID, ProfileEntity> profileReference) {
+        entity.setRelationshipStatus(relationship.getRelationshipStatus());
+        entity.setRequester(toProfileReference(relationship.getRequestor(), profileReference));
+        entity.setReceiver(toProfileReference(relationship.getReceiver(), profileReference));
+        entity.setStatusInitiator(toProfileReference(relationship.getStatusInitiator(), profileReference));
     }
 
     private UserId profileEntityToUserId(ProfileEntity profileEntity) {
@@ -41,11 +39,11 @@ public class RelationshipDataMapper {
         return new UserId(profileEntity.getId());
     }
 
-    private ProfileEntity userIdToProfileEntity(UserId userId) {
+    private ProfileEntity toProfileReference(UserId userId, Function<UUID, ProfileEntity> profileReference) {
         if (userId == null) {
             return null;
         }
-        return ProfileEntity.builder().id(userId.getValue()).build();
+        return profileReference.apply(userId.getValue());
     }
 
 }

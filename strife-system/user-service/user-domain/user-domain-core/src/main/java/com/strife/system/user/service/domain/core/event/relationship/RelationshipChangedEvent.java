@@ -1,14 +1,15 @@
 package com.strife.system.user.service.domain.core.event.relationship;
 
-import com.strife.system.user.service.domain.core.entity.Relationship;
 import java.time.ZonedDateTime;
 
-public abstract class RelationshipEvent {
+import com.strife.system.user.service.domain.core.entity.Relationship;
+
+public class RelationshipChangedEvent {
     private final Relationship relationship;
 
     private final ZonedDateTime timestamp;
 
-    public RelationshipEvent(Relationship relationship, ZonedDateTime timestamp) {
+    public RelationshipChangedEvent(Relationship relationship, ZonedDateTime timestamp) {
         this.relationship = relationship;
         this.timestamp = timestamp;
     }

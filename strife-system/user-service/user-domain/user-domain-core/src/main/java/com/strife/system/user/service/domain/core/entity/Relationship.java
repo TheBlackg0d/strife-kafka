@@ -19,11 +19,32 @@ public class Relationship extends AggregateRoot<RelationshipId> {
 
     private RelationshipStatus relationshipStatus;
 
-    public void initRelationship(UserId requestor, UserId receiver) {
-        this.setId(new RelationshipId(UUID.randomUUID()));
+
+    public static Relationship newFriendRequest(UserId requestor, UserId receiver) {
+        Relationship relationship = builder()
+                .relationshipId(new RelationshipId(UUID.randomUUID()))
+                .build();
+        relationship.markPending(requestor, receiver);
+        return relationship;
+    }
+
+   
+    public void requestAgain(UserId requestor, UserId receiver) {
+        if (!validUserId(requestor) || !validUserId(receiver)) {
+            throw new RelationshipDomainException("Users do not belong to this relationship");
+        }
+        if (!this.relationshipStatus.equals(RelationshipStatus.DENIED)
+                && !this.relationshipStatus.equals(RelationshipStatus.REMOVED)) {
+            throw new RelationshipDomainException(
+                    "Friend request cannot be sent while relationship is " + this.relationshipStatus);
+        }
+        markPending(requestor, receiver);
+    }
+
+    private void markPending(UserId requestor, UserId receiver) {
+        notSameUser(requestor, receiver);
         this.requestor = requestor;
         this.receiver = receiver;
-        notSameUser();
         this.relationshipStatus = RelationshipStatus.PENDING;
         this.statusInitiator = requestor;
     }
@@ -176,7 +197,7 @@ public class Relationship extends AggregateRoot<RelationshipId> {
         return Set.of(receiver, requestor).contains(userId);
     }
 
-    private void notSameUser() {
+    private static void notSameUser(UserId requestor, UserId receiver) {
         if (requestor.equals(receiver)) {
             throw new RelationshipDomainException("Requestor and receiver cannot be the same");
         }

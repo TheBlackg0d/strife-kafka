@@ -44,7 +44,7 @@ kafka-config:
 
 kafka-producer-config:
   key-serializer-class: org.apache.kafka.common.serialization.StringSerializer
-  value-serializer-class: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+  value-serializer-class: io.confluent.kafka.serializers.KafkaAvroSerializer
   compression-type: snappy
   acks: all
   batch-size: 16384
@@ -75,3 +75,10 @@ kafka-consumer-config:
 user-service:
   account-registered-topic-name: "auth.account.registered"
   account-registered-consumer-group-id: user-service-account-registered
+  user-relationship-changed-topic: "user.relationship.changed"
+  outbox-scheduler-fixed-delay: 10000
+  outbox-scheduler-initial-delay: 10000
+  # FAILED messages are retried up to this many times, then left as FAILED for inspection
+  outbox-max-retries: 5
+  # wait before retry n = base * 2^(n-1): 10s, 20s, 40s, 80s, 160s
+  outbox-retry-base-delay-ms: 10000

@@ -15,5 +15,9 @@ public interface RelationshipJpaRepository extends JpaRepository<RelationshipEnt
     @Query("SELECT r FROM RelationshipEntity r WHERE r.receiver.id = :userId OR r.requester.id = :userId")
     List<RelationshipEntity> findAllByUserId(@Param("userId") UUID userId);
 
-    Optional<RelationshipEntity> findByReceiverIdAndRequesterId(UUID receiverId, UUID requesterId);
+    @Query("SELECT r FROM RelationshipEntity r "
+            + "WHERE (r.requester.id = :userId AND r.receiver.id = :otherUserId) "
+            + "OR (r.requester.id = :otherUserId AND r.receiver.id = :userId)")
+    Optional<RelationshipEntity> findBetweenUsers(@Param("userId") UUID userId,
+            @Param("otherUserId") UUID otherUserId);
 }

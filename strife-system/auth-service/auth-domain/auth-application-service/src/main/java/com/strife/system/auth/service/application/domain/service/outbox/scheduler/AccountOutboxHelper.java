@@ -33,8 +33,10 @@ public class AccountOutboxHelper {
     }
 
     /**
-     * Records the outcome of a send. A FAILED outcome increments retryCount, so the message is
-     * picked up again later (see {@link #findMessagesToSend}) until maxRetries is reached.
+     * Records the outcome of a send. A FAILED outcome increments retryCount, so the
+     * message is
+     * picked up again later (see {@link #findMessagesToSend}) until maxRetries is
+     * reached.
      *
      * @return the new retry count
      */
@@ -59,7 +61,8 @@ public class AccountOutboxHelper {
     }
 
     /**
-     * Messages to send on this run: every STARTED message, plus FAILED messages that still have
+     * Messages to send on this run: every STARTED message, plus FAILED messages
+     * that still have
      * retries left and whose backoff has elapsed. The wait before retry n is
      * baseDelay * 2^(n-1), measured from the last failure (processedAt).
      */
@@ -79,7 +82,8 @@ public class AccountOutboxHelper {
         if (message.processedAt() == null) {
             return true;
         }
-        // retryCount >= 1 for a FAILED message; cap the shift so a large maxRetries can't overflow
+        // retryCount >= 1 for a FAILED message; cap the shift so a large maxRetries
+        // can't overflow
         Duration backoff = baseDelay.multipliedBy(1L << Math.min(message.retryCount() - 1, 20));
         return !message.processedAt().plus(backoff).isAfter(now);
     }
@@ -103,6 +107,7 @@ public class AccountOutboxHelper {
                 .payload(createPayload(payload))
                 .status(OutboxStatus.STARTED)
                 .createdAt(ZonedDateTime.now(ZoneOffset.UTC))
+                .retryCount(0)
                 .build();
         accountOutboxRepository.save(accountOutboxMessage);
     }

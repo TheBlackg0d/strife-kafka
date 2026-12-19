@@ -12,14 +12,19 @@ import com.strife.system.domain.valueobject.UserId;
 import com.strife.system.user.service.application.service.dto.commands.relationship.ChangeRelationshipStatusCommand;
 import com.strife.system.user.service.application.service.dto.response.relationship.FriendResponse;
 import com.strife.system.user.service.application.service.dto.response.relationship.RelationshipResponse;
+import com.strife.system.user.service.application.service.helper.RelationshipApplicationHelper;
 import com.strife.system.user.service.application.service.mapper.ProfileDataMapper;
 import com.strife.system.user.service.application.service.ports.outputs.repository.ProfileRepository;
 import com.strife.system.user.service.application.service.ports.outputs.repository.RelationshipRepository;
 import com.strife.system.user.service.domain.core.RelationshipDomainService;
 import com.strife.system.user.service.domain.core.entity.Profile;
 import com.strife.system.user.service.domain.core.entity.Relationship;
+import com.strife.system.user.service.domain.core.event.relationship.RelationshipChangedEvent;
+
+import lombok.AllArgsConstructor;
 
 @Component
+@AllArgsConstructor
 public class RelationshipCommandHandler {
 
     private final ProfileRepository profileRepository;
@@ -28,18 +33,9 @@ public class RelationshipCommandHandler {
 
     private final RelationshipRepository relationshipRepository;
 
-    private final RelationshipDomainService relationshipDomainService;
+    private final RelationshipApplicationHelper relationshipApplicationHelper;
 
-    public RelationshipCommandHandler(
-            ProfileRepository profileRepository,
-            ProfileDataMapper profileDataMapper,
-            RelationshipRepository relationshipRepository,
-            RelationshipDomainService relationshipDomainService) {
-        this.profileRepository = profileRepository;
-        this.profileDataMapper = profileDataMapper;
-        this.relationshipRepository = relationshipRepository;
-        this.relationshipDomainService = relationshipDomainService;
-    }
+    private final RelationshipDomainService relationshipDomainService;
 
     @Transactional
     public RelationshipResponse handleSendFriendRequestCommand(SendFriendRequestCommand command) {
@@ -47,93 +43,96 @@ public class RelationshipCommandHandler {
         Profile profile = profileRepository.findByUsername(command.username())
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-        Relationship relationship = relationshipRepository
-                .findByReceiverIdAndSenderId(profile.getId().getValue(), command.requester())
-                .orElseThrow(() -> new RuntimeException("Relationship not found"));
+        UserId requester = new UserId(command.requester());
+        UserId receiver = new UserId(profile.getId().getValue());
 
-        relationshipDomainService.sendFriendRequest(relationship, new UserId(command.requester()),
-                new UserId(profile.getId().getValue()));
+        RelationshipChangedEvent relationshipChangedEvent = relationshipRepository
+                .findBetweenUsers(command.requester(), profile.getId().getValue())
+                .map(existing -> relationshipDomainService.resendFriendRequest(existing, requester, receiver))
+                .orElseGet(() -> relationshipDomainService.sendFriendRequest(requester, receiver));
+
+        Relationship relationship = relationshipChangedEvent.getRelationship();
 
         List<FriendResponse> friends = getFriends(command.requester(), profile.getId().getValue());
 
-        relationshipRepository.save(relationship);
+        relationshipApplicationHelper.persistRelationship(relationship, relationshipChangedEvent);
 
         return new RelationshipResponse(relationship.getRelationshipStatus(), friends.getFirst(), friends.getLast());
     }
 
     @Transactional
     public RelationshipResponse handleAcceptFriendRequestCommand(ChangeRelationshipStatusCommand command) {
-        Relationship relationship = relationshipRepository
-                .findByReceiverIdAndSenderId(command.currentUserId(), command.userId())
-                .orElseThrow(() -> new RuntimeException("Relationship not found"));
+        Relationship relationship = findRelationship(command.currentUserId(), command.userId());
 
-        relationshipDomainService.acceptFriendRequest(relationship, new UserId(command.currentUserId()));
+        RelationshipChangedEvent relationshipChangedEvent = relationshipDomainService.acceptFriendRequest(relationship,
+                new UserId(command.currentUserId()));
 
         List<FriendResponse> friends = getFriends(command.currentUserId(), command.userId());
 
-        relationshipRepository.save(relationship);
+        relationshipApplicationHelper.persistRelationship(relationship, relationshipChangedEvent);
 
         return new RelationshipResponse(relationship.getRelationshipStatus(), friends.getFirst(), friends.getLast());
     }
 
     @Transactional
     public RelationshipResponse handleRejectFriendRequestCommand(ChangeRelationshipStatusCommand command) {
-        Relationship relationship = relationshipRepository
-                .findByReceiverIdAndSenderId(command.currentUserId(), command.userId())
-                .orElseThrow(() -> new RuntimeException("Relationship not found"));
+        Relationship relationship = findRelationship(command.currentUserId(), command.userId());
 
-        relationshipDomainService.denyFriendRequest(relationship, new UserId(command.currentUserId()));
+        RelationshipChangedEvent relationshipChangedEvent = relationshipDomainService.denyFriendRequest(relationship,
+                new UserId(command.currentUserId()));
 
         List<FriendResponse> friends = getFriends(command.currentUserId(), command.userId());
 
-        relationshipRepository.save(relationship);
+        relationshipApplicationHelper.persistRelationship(relationship, relationshipChangedEvent);
 
         return new RelationshipResponse(relationship.getRelationshipStatus(), friends.getFirst(), friends.getLast());
     }
 
     @Transactional
     public RelationshipResponse handleUnfriendCommand(ChangeRelationshipStatusCommand command) {
-        Relationship relationship = relationshipRepository
-                .findByReceiverIdAndSenderId(command.currentUserId(), command.userId())
-                .orElseThrow(() -> new RuntimeException("Relationship not found"));
+        Relationship relationship = findRelationship(command.currentUserId(), command.userId());
 
-        relationshipDomainService.removeFriend(relationship, new UserId(command.currentUserId()));
+        RelationshipChangedEvent relationshipChangedEvent = relationshipDomainService.removeFriend(relationship,
+                new UserId(command.currentUserId()));
 
         List<FriendResponse> friends = getFriends(command.currentUserId(), command.userId());
 
-        relationshipRepository.save(relationship);
+        relationshipApplicationHelper.persistRelationship(relationship, relationshipChangedEvent);
 
         return new RelationshipResponse(relationship.getRelationshipStatus(), friends.getFirst(), friends.getLast());
     }
 
     @Transactional
     public RelationshipResponse handleBlockUserCommand(ChangeRelationshipStatusCommand command) {
-        Relationship relationship = relationshipRepository
-                .findByReceiverIdAndSenderId(command.currentUserId(), command.userId())
-                .orElseThrow(() -> new RuntimeException("Relationship not found"));
+        Relationship relationship = findRelationship(command.currentUserId(), command.userId());
 
-        relationshipDomainService.blockUser(relationship, new UserId(command.currentUserId()));
+        RelationshipChangedEvent relationshipChangedEvent = relationshipDomainService.blockUser(relationship,
+                new UserId(command.currentUserId()));
 
         List<FriendResponse> friends = getFriends(command.currentUserId(), command.userId());
 
-        relationshipRepository.save(relationship);
+        relationshipApplicationHelper.persistRelationship(relationship, relationshipChangedEvent);
 
         return new RelationshipResponse(relationship.getRelationshipStatus(), friends.getFirst(), friends.getLast());
     }
 
     @Transactional
     public RelationshipResponse handleUnblockUserCommand(ChangeRelationshipStatusCommand command) {
-        Relationship relationship = relationshipRepository
-                .findByReceiverIdAndSenderId(command.currentUserId(), command.userId())
-                .orElseThrow(() -> new RuntimeException("Relationship not found"));
+        Relationship relationship = findRelationship(command.currentUserId(), command.userId());
 
-        relationshipDomainService.unblockUser(relationship, new UserId(command.currentUserId()));
+        RelationshipChangedEvent relationshipChangedEvent = relationshipDomainService.unblockUser(relationship,
+                new UserId(command.currentUserId()));
 
         List<FriendResponse> friends = getFriends(command.currentUserId(), command.userId());
 
-        relationshipRepository.save(relationship);
+        relationshipApplicationHelper.persistRelationship(relationship, relationshipChangedEvent);
 
         return new RelationshipResponse(relationship.getRelationshipStatus(), friends.getFirst(), friends.getLast());
+    }
+
+    private Relationship findRelationship(UUID currentUserId, UUID userId) {
+        return relationshipRepository.findBetweenUsers(currentUserId, userId)
+                .orElseThrow(() -> new RuntimeException("Relationship not found"));
     }
 
     private List<FriendResponse> getFriends(UUID currentUserId, UUID userId) {
