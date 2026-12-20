@@ -17,7 +17,8 @@ import lombok.Setter;
 import java.util.UUID;
 
 /**
- * Messaging-only copy of a user's DM settings, kept in sync from user-service events.
+ * Messaging-only copy of a user's DM settings, kept in sync from user-service
+ * events.
  * The id is the user's id; no row means the user still has the default setting.
  */
 @Entity
@@ -32,6 +33,8 @@ public class MemberSettingsEntity {
     @Id
     @Column(name = "user_id")
     private UUID userId;
+
+    private String username;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "dm_privacy", nullable = false)

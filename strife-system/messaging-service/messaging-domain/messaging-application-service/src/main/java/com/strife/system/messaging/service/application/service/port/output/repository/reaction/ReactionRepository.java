@@ -10,5 +10,5 @@ public interface ReactionRepository {
 
     Reaction saveReaction(Reaction reaction);
 
-    void removeReaction(Reaction reaction);
+    void removeReaction(UUID messageId, Reaction reaction);
 }

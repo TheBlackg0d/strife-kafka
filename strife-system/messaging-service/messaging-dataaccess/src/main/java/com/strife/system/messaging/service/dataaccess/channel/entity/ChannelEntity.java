@@ -8,6 +8,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.EnumType;
 
 import com.strife.system.common.user.dataaccess.entity.UserEntity;
+import com.strife.system.messaging.service.dataaccess.member.entity.MemberSettingsEntity;
+import com.strife.system.messaging.service.dataaccess.message.entity.MessageEntity;
 import com.strife.system.messaging.service.domain.core.valueobject.ChannelType;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -52,12 +54,12 @@ public class ChannelEntity {
     @Column(nullable = true)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
-    private UserEntity owner;
+    private MemberSettingsEntity owner;
 
     @OneToMany(mappedBy = "channel", fetch = FetchType.LAZY)
     private List<MessageEntity> messages;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "channel_members", joinColumns = @JoinColumn(name = "channel_id"), inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private List<UserEntity> members;
+    private List<MemberSettingsEntity> members;
 }

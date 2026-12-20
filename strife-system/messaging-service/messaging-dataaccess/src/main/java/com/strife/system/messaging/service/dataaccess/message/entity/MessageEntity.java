@@ -1,4 +1,4 @@
-package com.strife.system.messaging.service.dataaccess.channel.entity;
+package com.strife.system.messaging.service.dataaccess.message.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.strife.system.common.user.dataaccess.entity.UserEntity;
+import com.strife.system.messaging.service.dataaccess.channel.entity.ChannelEntity;
+import com.strife.system.messaging.service.dataaccess.reaction.entity.ReactionEntity;
 
 import jakarta.persistence.CascadeType;
 
@@ -53,7 +55,7 @@ public class MessageEntity {
     private String content;
 
     @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MessageMedia> media = new ArrayList<>();
+    private List<MessageMediaEntity> media = new ArrayList<>();
 
     @Column(nullable = false)
     private Instant timestamp;

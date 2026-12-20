@@ -26,6 +26,10 @@ public class ChannelMember {
         return username;
     }
 
+    public DmPrivacy getDmPrivacy() {
+        return dmPrivacy;
+    }
+
     public boolean acceptsDmFrom(UserId other, Relationship relationship) {
         if (relationship.isBlocked()) {
             return false;

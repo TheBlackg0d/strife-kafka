@@ -1,6 +1,7 @@
-package com.strife.system.messaging.service.dataaccess.channel.entity;
+package com.strife.system.messaging.service.dataaccess.message.entity;
 
 import java.util.UUID;
+
 import lombok.Builder;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,7 +25,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "message_media")
 @Builder
-public class MessageMedia {
+public class MessageMediaEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
