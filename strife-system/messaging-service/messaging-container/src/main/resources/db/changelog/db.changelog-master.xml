@@ -7,5 +7,6 @@
 
     <include file="db/changelog/changes/001-create-member-settings-table.xml"/>
     <include file="db/changelog/changes/002-add-unique-dm-key-to-channel.xml"/>
+    <include file="db/changelog/changes/003-create-relationship-table.xml"/>
 
 </databaseChangeLog>

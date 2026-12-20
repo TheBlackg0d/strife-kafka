@@ -8,7 +8,7 @@ public interface ReactionRepository {
 
     List<Reaction> findAllByMessageId(UUID messageId);
 
-    Reaction saveReaction(Reaction reaction);
+    Reaction saveReaction(UUID messageId, Reaction reaction);
 
     void removeReaction(UUID messageId, Reaction reaction);
 }

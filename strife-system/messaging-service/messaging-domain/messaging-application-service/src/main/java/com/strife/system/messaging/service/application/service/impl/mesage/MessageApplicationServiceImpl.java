@@ -88,15 +88,4 @@ public class MessageApplicationServiceImpl implements MessageApplicationService 
         public void deleteMessage(@Valid DeleteMessageCommand deleteMessageCommand) {
                 messageCommandHandler.deleteMessage(deleteMessageCommand);
         }
-
-        @Override
-        public void removeReaction(@Valid RemoveReactionCommand removeReactionCommand) {
-                messageCommandHandler.removeReaction(removeReactionCommand);
-        }
-
-        @Override
-        public void addReaction(@Valid AddReactionCommand addReactionCommand) {
-                messageCommandHandler.addReaction(addReactionCommand);
-        }
-
 }

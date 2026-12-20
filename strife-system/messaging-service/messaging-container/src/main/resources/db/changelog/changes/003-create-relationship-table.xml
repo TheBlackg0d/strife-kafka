@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Messaging's replica of user-service relationships, fed by RelationshipChanged events.
+        id is user-service's relationship id. No foreign keys to users: events may arrive
+        before the user replica rows do.
+    -->
+    <changeSet id="003-create-relationship-table" author="TheBlackg0d">
+        <createTable tableName="relationship">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" primaryKeyName="pk_relationship" nullable="false"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="other_user_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="relationship"
+                             columnNames="user_id, other_user_id"
+                             constraintName="relationship_pair_unique"/>
+
+        <createIndex tableName="relationship" indexName="idx_relationship_other_user">
+            <column name="other_user_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="relationship"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -29,8 +29,9 @@ public class ReactionRepositoryImpl implements ReactionRepository {
     }
 
     @Override
-    public Reaction saveReaction(Reaction reaction) {
-        ReactionEntity reactionEntity = reactionMapper.toReactionEntity(reaction);
+    public Reaction saveReaction(UUID messageId, Reaction reaction) {
+        ReactionEntity reactionEntity = reactionMapper.toReactionEntity(messageId, reaction);
+
         ReactionEntity savedEntity = reactionJpaRepository.save(reactionEntity);
         return reactionMapper.toReactionDomain(savedEntity);
     }

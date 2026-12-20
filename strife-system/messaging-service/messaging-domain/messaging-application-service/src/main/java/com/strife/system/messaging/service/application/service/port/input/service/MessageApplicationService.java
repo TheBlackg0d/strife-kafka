@@ -5,8 +5,7 @@ import com.strife.system.messaging.service.application.service.dto.query.message
 import com.strife.system.messaging.service.application.service.dto.command.message.CreateMessageCommand;
 import com.strife.system.messaging.service.application.service.dto.command.message.DeleteMessageCommand;
 import com.strife.system.messaging.service.application.service.dto.command.message.UpdateMessageCommand;
-import com.strife.system.messaging.service.application.service.dto.command.reaction.AddReactionCommand;
-import com.strife.system.messaging.service.application.service.dto.command.reaction.RemoveReactionCommand;
+
 import com.strife.system.messaging.service.application.service.dto.response.message.MessageResponse;
 
 import jakarta.validation.Valid;
@@ -21,7 +20,4 @@ public interface MessageApplicationService {
 
     void deleteMessage(@Valid DeleteMessageCommand deleteMessageCommand);
 
-    void removeReaction(@Valid RemoveReactionCommand removeReactionCommand);
-
-    void addReaction(@Valid AddReactionCommand addReactionCommand);
 }

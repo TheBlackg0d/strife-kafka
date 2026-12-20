@@ -9,6 +9,7 @@ import com.strife.system.messaging.service.application.service.dto.command.messa
 import com.strife.system.messaging.service.application.service.dto.command.message.UpdateMessageCommand;
 import com.strife.system.messaging.service.application.service.dto.command.reaction.AddReactionCommand;
 import com.strife.system.messaging.service.application.service.dto.command.reaction.RemoveReactionCommand;
+import com.strife.system.messaging.service.application.service.port.output.repository.reaction.ReactionRepository;
 import com.strife.system.messaging.service.application.service.mapper.MessageDataMapper;
 import com.strife.system.messaging.service.application.service.mapper.ReactionDataMapper;
 import com.strife.system.messaging.service.application.service.port.output.repository.channel.ChannelRepository;
@@ -31,101 +32,72 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class MessageCommandHandler {
 
-    private final MessageRepository messageRepository;
+        private final MessageRepository messageRepository;
 
-    private final ChannelRepository channelRepository;
+        private final ChannelRepository channelRepository;
 
-    private final MessageDomainService messageDomainService;
+        private final ReactionRepository reactionRepository;
 
-    private final MessageDataMapper messageDataMapper;
+        private final MessageDomainService messageDomainService;
 
-    private final ReactionDataMapper reactionDataMapper;
+        private final MessageDataMapper messageDataMapper;
 
-    @Transactional
-    public Message createMessage(CreateMessageCommand createMessageCommand) {
-        Channel channel = channelRepository.findById(createMessageCommand.channelId())
-                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
+        private final ReactionDataMapper reactionDataMapper;
 
-        Message message = messageDataMapper.messageCommandToMessage(createMessageCommand);
+        @Transactional
+        public Message createMessage(CreateMessageCommand createMessageCommand) {
+                Channel channel = channelRepository.findById(createMessageCommand.channelId())
+                                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
 
-        message.initializeMessage();
-        message.validateMessage();
+                Message message = messageDataMapper.messageCommandToMessage(createMessageCommand);
 
-        MessagePostedEvent messagePostedEvent = messageDomainService.postMessage(
-                channel, new UserId(createMessageCommand.sender()),
-                message);
+                message.initializeMessage();
+                message.validateMessage();
 
-        return messageRepository.save(message);
+                MessagePostedEvent messagePostedEvent = messageDomainService.postMessage(
+                                channel, new UserId(createMessageCommand.sender()),
+                                message);
 
-    }
+                return messageRepository.save(message);
 
-    @Transactional
-    public Message updateMessage(UpdateMessageCommand updateMessageCommand) {
-        Message message = messageRepository.findById(updateMessageCommand.messageId())
-                .orElseThrow(() -> new MessageNotFoundException("Message not found"));
+        }
 
-        Channel channel = channelRepository.findById(updateMessageCommand.channelId())
-                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
+        @Transactional
+        public Message updateMessage(UpdateMessageCommand updateMessageCommand) {
+                Message message = messageRepository.findById(updateMessageCommand.messageId())
+                                .orElseThrow(() -> new MessageNotFoundException("Message not found"));
 
-        UserId requester = new UserId(updateMessageCommand.currentUserId());
+                Channel channel = channelRepository.findById(updateMessageCommand.channelId())
+                                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
 
-        MessageContent newContent = updateMessageCommand.media() == null
-                ? message.getContent().withText(updateMessageCommand.content())
-                : messageDataMapper.toMessageContent(updateMessageCommand);
+                UserId requester = new UserId(updateMessageCommand.currentUserId());
 
-        messageDomainService.editMessage(requester, channel, message, newContent);
+                MessageContent newContent = updateMessageCommand.media() == null
+                                ? message.getContent().withText(updateMessageCommand.content())
+                                : messageDataMapper.toMessageContent(updateMessageCommand);
 
-        return messageRepository.save(message);
-    }
+                messageDomainService.editMessage(requester, channel, message, newContent);
 
-    @Transactional
-    public void deleteMessage(DeleteMessageCommand deleteMessageCommand) {
+                return messageRepository.save(message);
+        }
 
-        Message message = messageRepository.findById(deleteMessageCommand.messageId())
-                .orElseThrow(() -> new MessageNotFoundException("Message not found"));
+        @Transactional
+        public void deleteMessage(DeleteMessageCommand deleteMessageCommand) {
 
-        Channel channel = channelRepository.findById(deleteMessageCommand.channelId())
-                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
+                Message message = messageRepository.findById(deleteMessageCommand.messageId())
+                                .orElseThrow(() -> new MessageNotFoundException("Message not found"));
 
-        UserId requester = new UserId(deleteMessageCommand.currentUserId());
+                Channel channel = channelRepository.findById(deleteMessageCommand.channelId())
+                                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
 
-        message.checkCanDelete(requester);
+                UserId requester = new UserId(deleteMessageCommand.currentUserId());
 
-        MessageDeletedEvent messageDeletedEvent = messageDomainService.deleteMessage(requester, channel, message);
+                message.checkCanDelete(requester);
 
-        messageRepository.delete(message);
-    }
+                MessageDeletedEvent messageDeletedEvent = messageDomainService.deleteMessage(requester, channel,
+                                message);
 
-    @Transactional
-    public void addReaction(AddReactionCommand addReactionCommand) {
-        Message message = messageRepository.findById(addReactionCommand.messageId())
-                .orElseThrow(() -> new MessageNotFoundException("Message not found"));
-
-        Channel channel = channelRepository.findById(addReactionCommand.channelId())
-                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
-
-        UserId requester = new UserId(addReactionCommand.currentUserId());
-
-        ReactionAddedEvent reactionAddedEvent = messageDomainService.addReaction(requester, channel, message,
-                reactionDataMapper.toReaction(addReactionCommand));
-
-        messageRepository.save(message);
-    }
-
-    @Transactional
-    public void removeReaction(RemoveReactionCommand removeReactionCommand) {
-        Message message = messageRepository.findById(removeReactionCommand.messageId())
-                .orElseThrow(() -> new MessageNotFoundException("Message not found"));
-
-        Channel channel = channelRepository.findById(removeReactionCommand.channelId())
-                .orElseThrow(() -> new ChannelNotFoundException("Channel not found"));
-
-        UserId requester = new UserId(removeReactionCommand.currentUserId());
-
-        ReactionRemovedEvent reactionRemovedEvent = messageDomainService.removeReaction(requester, channel, message,
-                reactionDataMapper.toReaction(removeReactionCommand));
-
-        messageRepository.save(message);
-    }
+                messageRepository.delete(message);
+        }
 
 }
