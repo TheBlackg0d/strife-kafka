@@ -9,7 +9,7 @@ import com.strife.system.kafka.producer.KafkaMessageHelper;
 import com.strife.system.kafka.producer.service.KafkaProducer;
 import com.strife.system.user.service.application.service.config.UserServiceConfigData;
 import com.strife.system.user.service.application.service.outbox.model.RelationshipChangedEventPayload;
-import com.strife.system.user.service.application.service.outbox.model.UserOutboxMessage;
+import com.strife.system.outbox.model.OutboxMessage;
 import com.strife.system.user.service.application.service.ports.outputs.publisher.RelationshipChangedMessagePublisher;
 import com.strife.system.user.service.messaging.mapper.UserMessagingDataMapper;
 
@@ -30,7 +30,7 @@ public class RelationshipChangedKafkaPublisher implements RelationshipChangedMes
     private final KafkaMessageHelper kafkaMessagingHelper;
 
     @Override
-    public CompletableFuture<Void> publish(UserOutboxMessage message) {
+    public CompletableFuture<Void> publish(OutboxMessage message) {
         RelationshipChangedEventPayload payload = kafkaMessagingHelper.getEventPayload(message.payload(),
                 RelationshipChangedEventPayload.class);
         log.info("Publishing relationship changed event for payload: {} from outbox message {}", payload, message.id());

@@ -1,9 +1,6 @@
 package com.strife.system.user.service.application.service.ports.outputs.publisher;
 
-import com.strife.system.user.service.application.service.outbox.model.UserOutboxMessage;
-import java.util.concurrent.CompletableFuture;
+import com.strife.system.outbox.port.OutboxPublisher;
 
-public interface RelationshipChangedMessagePublisher {
-
-    CompletableFuture<Void> publish(UserOutboxMessage message);
+public interface RelationshipChangedMessagePublisher extends OutboxPublisher {
 }

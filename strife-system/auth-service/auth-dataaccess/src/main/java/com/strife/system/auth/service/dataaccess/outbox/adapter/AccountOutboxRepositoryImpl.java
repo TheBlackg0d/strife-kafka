@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-import com.strife.system.auth.service.application.domain.service.outbox.model.AccountOutboxMessage;
+import com.strife.system.outbox.model.OutboxMessage;
 import com.strife.system.auth.service.application.domain.service.ports.outputs.repository.AccountOutboxRepository;
 import com.strife.system.auth.service.dataaccess.outbox.mapper.AccountOutboxDataAccessMapper;
 import com.strife.system.auth.service.dataaccess.outbox.repository.AccountOutboxJpaRepository;
@@ -23,21 +23,21 @@ public class AccountOutboxRepositoryImpl implements AccountOutboxRepository {
     }
 
     @Override
-    public AccountOutboxMessage save(AccountOutboxMessage accountOutboxMessage) {
+    public OutboxMessage save(OutboxMessage accountOutboxMessage) {
         return accountOutboxDataAccessMapper.accountOutboxEntityToMessage(
                 accountOutboxJpaRepository.save(
                         accountOutboxDataAccessMapper.accountOutboxMessageToEntity(accountOutboxMessage)));
     }
 
     @Override
-    public List<AccountOutboxMessage> findByTypeAndOutBoxStatus(String type, OutboxStatus status) {
+    public List<OutboxMessage> findByTypeAndOutboxStatus(String type, OutboxStatus status) {
         return accountOutboxJpaRepository.findByTypeAndOutboxStatus(type, status).stream()
                 .map(accountOutboxDataAccessMapper::accountOutboxEntityToMessage)
                 .toList();
     }
 
     @Override
-    public List<AccountOutboxMessage> findByTypeAndStatusInAndRetryCountLessThan(String type,
+    public List<OutboxMessage> findByTypeAndStatusInAndRetryCountLessThan(String type,
             List<OutboxStatus> statuses, int maxRetries) {
         return accountOutboxJpaRepository
                 .findByTypeAndOutboxStatusInAndRetryCountLessThanOrderByCreatedAt(type, statuses, maxRetries).stream()

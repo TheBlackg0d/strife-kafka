@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.strife.system.auth.service.application.domain.service.config.AuthServiceConfigData;
 import com.strife.system.auth.service.application.domain.service.outbox.model.AccountCreatedEventPayload;
-import com.strife.system.auth.service.application.domain.service.outbox.model.AccountOutboxMessage;
+import com.strife.system.outbox.model.OutboxMessage;
 import com.strife.system.auth.service.application.domain.service.ports.outputs.message.publisher.AccountCreatedMessagePublisher;
 import com.strife.system.auth.service.messaging.mapper.AccountMessagingDataMapper;
 import com.strife.system.kafka.model.avro.AccountRegisteredAvroModel;
@@ -35,7 +35,7 @@ public class AccountRegisteredKafkaPublisher implements AccountCreatedMessagePub
     }
 
     @Override
-    public CompletableFuture<Void> publish(AccountOutboxMessage message) {
+    public CompletableFuture<Void> publish(OutboxMessage message) {
         AccountCreatedEventPayload payload = kafkaMessageHelper.getEventPayload(message.payload(),
                 AccountCreatedEventPayload.class);
         log.info("Publishing account created event for account {} from outbox message {}", payload.accountId(),

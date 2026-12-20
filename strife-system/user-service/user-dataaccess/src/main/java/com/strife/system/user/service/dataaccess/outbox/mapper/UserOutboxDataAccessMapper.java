@@ -2,13 +2,13 @@ package com.strife.system.user.service.dataaccess.outbox.mapper;
 
 import org.springframework.stereotype.Component;
 
-import com.strife.system.user.service.application.service.outbox.model.UserOutboxMessage;
+import com.strife.system.outbox.model.OutboxMessage;
 import com.strife.system.user.service.dataaccess.outbox.entity.UserOutboxEntity;
 
 @Component
 public class UserOutboxDataAccessMapper {
 
-    public UserOutboxEntity userOutboxMessageToEntity(UserOutboxMessage message) {
+    public UserOutboxEntity userOutboxMessageToEntity(OutboxMessage message) {
         return UserOutboxEntity.builder()
                 .id(message.id())
                 .aggregateId(message.aggregateId())
@@ -23,8 +23,8 @@ public class UserOutboxDataAccessMapper {
                 .build();
     }
 
-    public UserOutboxMessage userOutboxEntityToMessage(UserOutboxEntity entity) {
-        return UserOutboxMessage.builder()
+    public OutboxMessage userOutboxEntityToMessage(UserOutboxEntity entity) {
+        return OutboxMessage.builder()
                 .id(entity.getId())
                 .aggregateId(entity.getAggregateId())
                 .type(entity.getType())
