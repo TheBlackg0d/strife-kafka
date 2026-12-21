@@ -1,5 +1,7 @@
 package com.strife.system.user.service.application.service.outbox.scheduler;
 
+import java.util.Set;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -10,7 +12,7 @@ import com.strife.system.user.service.application.service.helper.UserOutboxHelpe
 public class UserOutboxCleanerScheduler extends AbstractOutboxCleanerScheduler {
 
     public UserOutboxCleanerScheduler(UserOutboxHelper userOutboxHelper) {
-        super(userOutboxHelper, UserOutboxHelper.RELATIONSHIP_CHANGED_EVENT_TYPE);
+        super(userOutboxHelper, Set.of(UserOutboxHelper.RELATIONSHIP_CHANGED_EVENT_TYPE));
     }
 
     @Override

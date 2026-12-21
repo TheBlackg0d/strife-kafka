@@ -1,6 +1,7 @@
 package com.strife.system.auth.service.application.domain.service.outbox.scheduler;
 
 import java.time.Duration;
+import java.util.Map;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -15,7 +16,7 @@ public class AccountOutboxScheduler extends AbstractOutboxScheduler {
     public AccountOutboxScheduler(AccountOutboxHelper accountOutboxHelper,
             AccountCreatedMessagePublisher accountCreatedMessagePublisher,
             AuthServiceConfigData authServiceConfigData) {
-        super(accountOutboxHelper, accountCreatedMessagePublisher, AccountOutboxHelper.ACCOUNT_CREATED,
+        super(accountOutboxHelper, Map.of(AccountOutboxHelper.ACCOUNT_CREATED, accountCreatedMessagePublisher),
                 authServiceConfigData.outboxMaxRetries(),
                 Duration.ofMillis(authServiceConfigData.outboxRetryBaseDelayMs()));
     }

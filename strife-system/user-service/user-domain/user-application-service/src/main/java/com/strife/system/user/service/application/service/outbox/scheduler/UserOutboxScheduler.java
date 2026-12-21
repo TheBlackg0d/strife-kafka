@@ -1,6 +1,7 @@
 package com.strife.system.user.service.application.service.outbox.scheduler;
 
 import java.time.Duration;
+import java.util.Map;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -16,8 +17,8 @@ public class UserOutboxScheduler extends AbstractOutboxScheduler {
     public UserOutboxScheduler(UserOutboxHelper userOutboxHelper,
             RelationshipChangedMessagePublisher relationshipChangedMessagePublisher,
             UserServiceConfigData userServiceConfigData) {
-        super(userOutboxHelper, relationshipChangedMessagePublisher,
-                UserOutboxHelper.RELATIONSHIP_CHANGED_EVENT_TYPE,
+        super(userOutboxHelper,
+                Map.of(UserOutboxHelper.RELATIONSHIP_CHANGED_EVENT_TYPE, relationshipChangedMessagePublisher),
                 userServiceConfigData.outboxMaxRetries(),
                 Duration.ofMillis(userServiceConfigData.outboxRetryBaseDelayMs()));
     }

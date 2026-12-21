@@ -1,5 +1,7 @@
 package com.strife.system.auth.service.application.domain.service.outbox.scheduler;
 
+import java.util.Set;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -9,7 +11,7 @@ import com.strife.system.outbox.scheduler.AbstractOutboxCleanerScheduler;
 public class AccountOutboxCleanerScheduler extends AbstractOutboxCleanerScheduler {
 
     public AccountOutboxCleanerScheduler(AccountOutboxHelper accountOutboxHelper) {
-        super(accountOutboxHelper, AccountOutboxHelper.ACCOUNT_CREATED);
+        super(accountOutboxHelper, Set.of(AccountOutboxHelper.ACCOUNT_CREATED));
     }
 
     @Override

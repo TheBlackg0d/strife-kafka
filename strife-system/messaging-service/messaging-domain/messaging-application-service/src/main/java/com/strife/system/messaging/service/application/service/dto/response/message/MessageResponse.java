@@ -11,7 +11,7 @@ import com.strife.system.messaging.service.application.service.dto.response.user
 import lombok.Builder;
 
 @Builder
-public record MessageResponse(UUID id, UUID channelId, String content, List<MessageMediaResponse> media,
-        UserResponse user, List<ReactionResponse> reactions, Instant createdAt, Instant updatedAt) {
+public record MessageResponse(UUID id, UUID channelId, String content, List<MessageMediaAttachment> media,
+                UserResponse user, List<ReactionResponse> reactions, Instant createdAt, Instant updatedAt) {
 
 }

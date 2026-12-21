@@ -17,12 +17,17 @@ import com.strife.system.outbox.port.OutboxPublisher;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Publishes due outbox messages of one type, and retries FAILED ones with exponential backoff
- * until maxRetries is reached. After that the message stays FAILED in the table (the cleaner
- * never deletes it) so it can be inspected.
+ * Publishes due outbox messages of every type it has a publisher for, oldest first, and
+ * retries FAILED ones with exponential backoff until maxRetries is reached. After that the
+ * message stays FAILED in the table (the cleaner never deletes it) so it can be inspected.
  *
- * A service extends it as a {@code @Component} and overrides {@link #processOutboxMessage()}
- * with its own {@code @Scheduled(fixedDelay = ...)} timing, calling {@code super.processOutboxMessage()}.
+ * One scheduler per service: all types are read in one query ordered by createdAt, so events
+ * on the same aggregate (e.g. posted, then edited) are sent in the order they were written.
+ * A retry can still overtake: a FAILED message waits out its backoff while later ones go out.
+ *
+ * A service extends it as a {@code @Component}, passes a map of event type to publisher, and
+ * overrides {@link #processOutboxMessage()} with its own {@code @Scheduled(fixedDelay = ...)}
+ * timing, calling {@code super.processOutboxMessage()}.
  *
  * A run waits for every broker acknowledgement and records the result before it returns.
  * Combined with fixedDelay (the next run starts only after this one has finished), no message
@@ -37,42 +42,46 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class AbstractOutboxScheduler implements OutboxScheduler {
 
     private final OutboxHelper outboxHelper;
-    private final OutboxPublisher outboxPublisher;
-    private final String type;
+    private final Map<String, OutboxPublisher> publishersByType;
     private final int maxRetries;
     private final Duration retryBaseDelay;
 
-    protected AbstractOutboxScheduler(OutboxHelper outboxHelper, OutboxPublisher outboxPublisher, String type,
+    /**
+     * @param publishersByType event type to the publisher that sends it; only these types are read
+     */
+    protected AbstractOutboxScheduler(OutboxHelper outboxHelper, Map<String, OutboxPublisher> publishersByType,
             int maxRetries, Duration retryBaseDelay) {
+        if (publishersByType.isEmpty()) {
+            throw new IllegalArgumentException("An outbox scheduler needs at least one publisher");
+        }
         this.outboxHelper = outboxHelper;
-        this.outboxPublisher = outboxPublisher;
-        this.type = type;
+        this.publishersByType = Map.copyOf(publishersByType);
         this.maxRetries = maxRetries;
         this.retryBaseDelay = retryBaseDelay;
     }
 
     @Override
     public void processOutboxMessage() {
-        List<OutboxMessage> messages = outboxHelper.findMessageToSend(type, maxRetries, retryBaseDelay);
+        List<OutboxMessage> messages = outboxHelper.findMessagesToSend(publishersByType.keySet(), maxRetries,
+                retryBaseDelay);
         if (messages.isEmpty()) {
             return;
         }
 
-        log.info("Received {} {} outbox messages with ids: {}, sending to message bus",
-                messages.size(), type,
-                messages.stream().map(o -> o.id().toString()).collect(Collectors.joining(",")));
+        log.info("Received {} outbox messages with ids: {}, sending to message bus",
+                messages.size(),
+                messages.stream().map(o -> o.id() + " (" + o.type() + ")").collect(Collectors.joining(",")));
 
-        // 1. Hand every message to the producer first, so Kafka can batch them.
+        // 1. Hand every message to its producer first, in createdAt order, so Kafka can batch them.
         Map<OutboxMessage, CompletableFuture<Void>> inFlight = new LinkedHashMap<>();
-
-        messages.forEach(message -> {
+        for (OutboxMessage message : messages) {
             try {
-                inFlight.put(message, outboxPublisher.publish(message));
+                inFlight.put(message, publishersByType.get(message.type()).publish(message));
             } catch (RuntimeException e) {
                 log.error("Failed to publish message with id: {}", message.id(), e);
                 updateOutboxStatus(message, OutboxStatus.FAILED);
             }
-        });
+        }
 
         // 2. Wait for each acknowledgement on this thread, then record the outcome.
         // join() is bounded: the producer completes every future within delivery.timeout.ms.
@@ -91,12 +100,12 @@ public abstract class AbstractOutboxScheduler implements OutboxScheduler {
         int retryCount = outboxHelper.updateOutboxStatus(message, outboxStatus);
         if (outboxStatus == OutboxStatus.FAILED && retryCount >= maxRetries) {
             log.error("OutboxMessage {} ({}) failed {} times, giving up. It stays FAILED in the outbox table.",
-                    message.id(), type, retryCount);
+                    message.id(), message.type(), retryCount);
         } else if (outboxStatus == OutboxStatus.FAILED) {
             log.warn("OutboxMessage {} ({}) failed (attempt {}/{}), will retry",
-                    message.id(), type, retryCount, maxRetries);
+                    message.id(), message.type(), retryCount, maxRetries);
         } else {
-            log.info("OutboxMessage {} ({}) is updated with outbox status: {}", message.id(), type,
+            log.info("OutboxMessage {} ({}) is updated with outbox status: {}", message.id(), message.type(),
                     outboxStatus.name());
         }
     }

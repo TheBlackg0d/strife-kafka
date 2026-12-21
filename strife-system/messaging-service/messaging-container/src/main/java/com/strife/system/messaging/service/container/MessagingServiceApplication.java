@@ -7,7 +7,8 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication(scanBasePackages = "com.strife.system")
-@ConfigurationPropertiesScan(basePackages = "com.strife.system.kafka.config.data")
+@ConfigurationPropertiesScan(basePackages = { "com.strife.system.kafka.config.data",
+        "com.strife.system.messaging.service.application.service.config" })
 @EnableJpaRepositories(basePackages = { "com.strife.system.messaging.service.dataaccess",
         "com.strife.system.common.dataaccess" })
 @EntityScan(basePackages = { "com.strife.system.messaging.service.dataaccess",

@@ -11,10 +11,10 @@ import com.strife.system.outbox.OutboxStatus;
 
 public interface MessagingOutboxJpaRepository extends JpaRepository<MessagingOutboxEntity, UUID> {
 
-    List<MessagingOutboxEntity> findByTypeAndOutboxStatus(String type, OutboxStatus outboxStatus);
+    List<MessagingOutboxEntity> findByTypeInAndOutboxStatus(Collection<String> types, OutboxStatus outboxStatus);
 
-    List<MessagingOutboxEntity> findByTypeAndOutboxStatusInAndRetryCountLessThanOrderByCreatedAt(String type,
+    List<MessagingOutboxEntity> findByTypeInAndOutboxStatusInAndRetryCountLessThanOrderByCreatedAt(Collection<String> types,
             Collection<OutboxStatus> outboxStatuses, int retryCount);
 
-    void deleteByTypeAndOutboxStatus(String type, OutboxStatus outboxStatus);
+    void deleteByTypeInAndOutboxStatus(Collection<String> types, OutboxStatus outboxStatus);
 }

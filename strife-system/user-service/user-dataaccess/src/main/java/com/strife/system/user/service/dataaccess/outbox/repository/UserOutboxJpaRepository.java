@@ -6,15 +6,15 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.strife.system.outbox.OutboxStatus;
 import com.strife.system.user.service.dataaccess.outbox.entity.UserOutboxEntity;
+import com.strife.system.outbox.OutboxStatus;
 
 public interface UserOutboxJpaRepository extends JpaRepository<UserOutboxEntity, UUID> {
 
-    List<UserOutboxEntity> findByTypeAndOutboxStatus(String type, OutboxStatus outboxStatus);
+    List<UserOutboxEntity> findByTypeInAndOutboxStatus(Collection<String> types, OutboxStatus outboxStatus);
 
-    List<UserOutboxEntity> findByTypeAndOutboxStatusInAndRetryCountLessThanOrderByCreatedAt(String type,
+    List<UserOutboxEntity> findByTypeInAndOutboxStatusInAndRetryCountLessThanOrderByCreatedAt(Collection<String> types,
             Collection<OutboxStatus> outboxStatuses, int retryCount);
 
-    void deleteByTypeAndOutboxStatus(String type, OutboxStatus outboxStatus);
+    void deleteByTypeInAndOutboxStatus(Collection<String> types, OutboxStatus outboxStatus);
 }

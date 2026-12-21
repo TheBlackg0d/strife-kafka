@@ -15,7 +15,7 @@ import com.strife.system.messaging.service.domain.core.entity.Message;
 import com.strife.system.messaging.service.domain.core.valueobject.ChannelId;
 import com.strife.system.messaging.service.domain.core.valueobject.MessageContent;
 import com.strife.system.messaging.service.domain.core.valueobject.MessageMedia;
-import com.strife.system.messaging.service.application.service.dto.response.message.MessageMediaResponse;
+import com.strife.system.messaging.service.application.service.dto.response.message.MessageMediaAttachment;
 
 @Component
 public class MessageDataMapper {
@@ -68,8 +68,8 @@ public class MessageDataMapper {
         return new MessageMedia(createMessageMediaCommand.contentType(), createMessageMediaCommand.fileName());
     }
 
-    private MessageMediaResponse toMessageMediaResponse(MessageMedia messageMedia) {
-        return new MessageMediaResponse(messageMedia.getContentType(), messageMedia.getUrl());
+    private MessageMediaAttachment toMessageMediaResponse(MessageMedia messageMedia) {
+        return new MessageMediaAttachment(messageMedia.getContentType(), messageMedia.getUrl());
     }
 
 }

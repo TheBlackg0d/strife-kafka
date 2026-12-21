@@ -1,6 +1,7 @@
 package com.strife.system.outbox.scheduler;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.strife.system.outbox.OutboxScheduler;
@@ -11,33 +12,37 @@ import com.strife.system.outbox.model.OutboxMessage;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Deletes COMPLETED outbox messages of one type. A service extends it as a {@code @Component}
- * and overrides {@link #processOutboxMessage()} with its own {@code @Scheduled} timing,
- * calling {@code super.processOutboxMessage()}.
+ * Deletes COMPLETED outbox messages of the given types. A service extends it as a
+ * {@code @Component} and overrides {@link #processOutboxMessage()} with its own
+ * {@code @Scheduled} timing, calling {@code super.processOutboxMessage()}.
  */
 @Slf4j
 public abstract class AbstractOutboxCleanerScheduler implements OutboxScheduler {
 
     private final OutboxHelper outboxHelper;
-    private final String type;
+    private final Set<String> types;
 
-    protected AbstractOutboxCleanerScheduler(OutboxHelper outboxHelper, String type) {
+    protected AbstractOutboxCleanerScheduler(OutboxHelper outboxHelper, Set<String> types) {
+        if (types.isEmpty()) {
+            throw new IllegalArgumentException("An outbox cleaner needs at least one type");
+        }
         this.outboxHelper = outboxHelper;
-        this.type = type;
+        this.types = Set.copyOf(types);
     }
 
     @Override
     public void processOutboxMessage() {
-        List<OutboxMessage> messages = outboxHelper.findByTypeAndOutboxStatus(type, OutboxStatus.COMPLETED);
+        List<OutboxMessage> messages = outboxHelper.findByTypeInAndOutboxStatus(types, OutboxStatus.COMPLETED);
 
-        if (messages == null || messages.isEmpty()) {
+        if (messages.isEmpty()) {
             return;
         }
 
-        log.info("Found {} completed {} outbox messages to clean up. The payloads are: {}", messages.size(), type,
+        log.info("Found {} completed outbox messages of types {} to clean up. The payloads are: {}",
+                messages.size(), types,
                 messages.stream().map(OutboxMessage::payload).collect(Collectors.joining("\n")));
-        outboxHelper.deleteOutboxMessageByTypeAndOutboxStatus(type, OutboxStatus.COMPLETED);
+        outboxHelper.deleteByTypeInAndOutboxStatus(types, OutboxStatus.COMPLETED);
 
-        log.info("Deleted {} completed outbox messages of type {}", messages.size(), type);
+        log.info("Deleted {} completed outbox messages of types {}", messages.size(), types);
     }
 }

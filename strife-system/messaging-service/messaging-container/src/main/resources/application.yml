@@ -66,3 +66,12 @@ kafka-consumer-config:
   max-partition-fetch-bytes-default: 1048576
   max-partition-fetch-bytes-boost-factor: 1
   poll-timeout-ms: 150
+
+messaging-service:
+  message-changed-topic: "messaging.message.changed"
+  outbox-scheduler-fixed-delay: 10000
+  outbox-scheduler-initial-delay: 10000
+  # FAILED messages are retried up to this many times, then left as FAILED for inspection
+  outbox-max-retries: 5
+  # wait before retry n = base * 2^(n-1): 10s, 20s, 40s, 80s, 160s
+  outbox-retry-base-delay-ms: 10000
