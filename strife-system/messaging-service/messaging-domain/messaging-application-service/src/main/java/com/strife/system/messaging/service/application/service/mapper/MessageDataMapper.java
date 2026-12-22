@@ -16,6 +16,8 @@ import com.strife.system.messaging.service.domain.core.valueobject.ChannelId;
 import com.strife.system.messaging.service.domain.core.valueobject.MessageContent;
 import com.strife.system.messaging.service.domain.core.valueobject.MessageMedia;
 import com.strife.system.messaging.service.application.service.dto.response.message.MessageMediaAttachment;
+import com.strife.system.messaging.service.application.service.outbox.model.MessageEventPayload;
+import com.strife.system.domain.valueobject.UserId;
 
 @Component
 public class MessageDataMapper {
@@ -36,6 +38,7 @@ public class MessageDataMapper {
 
     public Message messageCommandToMessage(CreateMessageCommand createMessageCommand) {
         return Message.builder()
+                .senderId(new UserId(createMessageCommand.sender()))
                 .content(toMessageContent(createMessageCommand))
                 .channelId(new ChannelId(createMessageCommand.channelId()))
                 .build();
@@ -66,6 +69,38 @@ public class MessageDataMapper {
 
     private MessageMedia toMessageMedia(CreateMessageMediaCommand createMessageMediaCommand) {
         return new MessageMedia(createMessageMediaCommand.contentType(), createMessageMediaCommand.fileName());
+    }
+
+    /**
+     * Payload for a posted or edited message: the message as it is now. editedAt is set only
+     * for an edit.
+     */
+    public MessageEventPayload toMessageEventPayload(Message message, String senderUsername, boolean edited) {
+        return new MessageEventPayload(
+                message.getId().getValue(),
+                message.getChannelId().getValue(),
+                message.getSenderId().getValue(),
+                senderUsername,
+                message.getContent().getText(),
+                message.getContent().getMedia().stream().map(this::toMessageMediaResponse).toList(),
+                message.getCreatedAt(),
+                edited ? message.getUpdatedAt() : null);
+    }
+
+    /**
+     * Payload for a deleted message: which message it was, without its content, so deleted
+     * text and media are not copied to other services.
+     */
+    public MessageEventPayload toMessageDeletedEventPayload(Message message, String senderUsername) {
+        return new MessageEventPayload(
+                message.getId().getValue(),
+                message.getChannelId().getValue(),
+                message.getSenderId().getValue(),
+                senderUsername,
+                null,
+                List.of(),
+                message.getCreatedAt(),
+                null);
     }
 
     private MessageMediaAttachment toMessageMediaResponse(MessageMedia messageMedia) {
