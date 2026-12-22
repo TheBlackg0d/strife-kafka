@@ -40,10 +40,11 @@ kafka-config:
   bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:29092,localhost:39092,localhost:49092}
   num-of-partitions: 3
   replication-factor: 3
+  schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
 
 kafka-producer-config:
   key-serializer-class: org.apache.kafka.common.serialization.StringSerializer
-  value-serializer-class: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+  value-serializer-class: io.confluent.kafka.serializers.KafkaAvroSerializer
   compression-type: snappy
   acks: all
   batch-size: 16384
@@ -54,7 +55,7 @@ kafka-producer-config:
 
 kafka-consumer-config:
   key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-  value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+  value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
   auto-offset-reset: earliest
   batch-listener: true
   auto-startup: true

@@ -1,19 +1,22 @@
 package com.strife.system.messaging.service.messaging.publisher;
 
-import java.util.concurrent.CompletableFuture;
-
 import org.springframework.stereotype.Component;
 
+import com.strife.system.kafka.model.avro.MessageChangedAvroModel;
+import com.strife.system.kafka.model.avro.MessageEventTypeAvro;
+import com.strife.system.kafka.producer.KafkaMessageHelper;
+import com.strife.system.kafka.producer.service.KafkaProducer;
+import com.strife.system.messaging.service.application.service.config.MessagingServiceConfigData;
 import com.strife.system.messaging.service.application.service.port.output.message.publisher.MessageEditedEventPublisher;
-import com.strife.system.outbox.model.OutboxMessage;
+import com.strife.system.messaging.service.messaging.mapper.MessageEventDataMapper;
 
 @Component
-public class MessageEditedEventKafkaPublisher implements MessageEditedEventPublisher {
+public class MessageEditedEventKafkaPublisher extends AbstractMessageEventKafkaPublisher implements MessageEditedEventPublisher {
 
-    @Override
-    public CompletableFuture<Void> publish(OutboxMessage message) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'publish'");
+    public MessageEditedEventKafkaPublisher(KafkaProducer<String, MessageChangedAvroModel> kafkaProducer,
+            MessageEventDataMapper messageEventDataMapper, MessagingServiceConfigData messagingServiceConfigData,
+            KafkaMessageHelper kafkaMessageHelper) {
+        super(kafkaProducer, messageEventDataMapper, messagingServiceConfigData, kafkaMessageHelper,
+                MessageEventTypeAvro.EDITED);
     }
-
 }

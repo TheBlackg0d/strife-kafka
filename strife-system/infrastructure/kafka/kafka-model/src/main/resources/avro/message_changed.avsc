@@ -1,0 +1,40 @@
+{
+  "namespace": "com.strife.system.kafka.model.avro",
+  "type": "record",
+  "name": "MessageChangedAvroModel",
+  "doc": "A message was posted, edited or deleted. All three go to one topic, keyed by channelId, so a channel's events stay in order.",
+  "fields": [
+    { "name": "eventId",        "type": "string", "doc": "The outbox message id; consumers can use it to drop duplicates." },
+    {
+      "name": "eventType",
+      "type": {
+        "type": "enum",
+        "name": "MessageEventTypeAvro",
+        "symbols": ["POSTED", "EDITED", "DELETED"]
+      }
+    },
+    { "name": "messageId",      "type": "string" },
+    { "name": "channelId",      "type": "string" },
+    { "name": "senderId",       "type": "string" },
+    { "name": "senderUsername", "type": "string" },
+    { "name": "content",        "type": ["null", "string"], "default": null },
+    {
+      "name": "mediaAttachments",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "MessageMediaAttachmentAvro",
+          "fields": [
+            { "name": "contentType", "type": "string" },
+            { "name": "fileName",    "type": "string" }
+          ]
+        }
+      },
+      "default": []
+    },
+    { "name": "sentAt",         "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    { "name": "editedAt",       "type": ["null", { "type": "long", "logicalType": "timestamp-millis" }], "default": null },
+    { "name": "occurredAt",     "type": { "type": "long", "logicalType": "timestamp-millis" }, "doc": "When the event was written to the outbox." }
+  ]
+}
